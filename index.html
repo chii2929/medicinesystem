@@ -513,11 +513,7 @@
       off
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // =========================================================================
-    // 【請在此貼上你的 Firebase 專案金鑰設定】
-    // 貼上後推上 GitHub，前端畫面就只需要輸入自訂同步代碼即可跨裝置同步！
-    // =========================================================================
-// Import the functions you need from the SDKs you need
+   // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 // TODO: Add SDKs for Firebase products that you want to use
@@ -707,6 +703,53 @@ const analytics = getAnalytics(app);
         const state = window.getAppStateSnapshot();
         const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
         try {
+          await update(ref(this.rtdb, `pill_sync/${safeKey}`), {
+            mastery: state.mastery || {},
+            wrongIds: state.wrongIds || [],
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error('同步進度至雲端失敗:', err);
+        }
+      },
+
+      async pushSingleImageToCloud(drugId, dataUrl) {
+        if (!this.rtdb || !this.user || !this.syncRoomId) return;
+        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
+        try {
+          await set(ref(this.rtdb, `pill_sync/${safeKey}/customImages/${drugId}`), dataUrl);
+        } catch (err) {
+          console.error('同步單張圖片至雲端失敗:', err);
+        }
+      },
+
+      async clearCloudImages(drugIds) {
+        if (!this.rtdb || !this.user || !this.syncRoomId) return;
+        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
+        try {
+          await remove(ref(this.rtdb, `pill_sync/${safeKey}/customImages`));
+        } catch (err) {
+          console.error('清除雲端圖片失敗:', err);
+        }
+      },
+
+      async pushAllToCloud() {
+        if (!this.rtdb || !this.user || !this.syncRoomId || !window.getAppStateSnapshot) return;
+        const state = window.getAppStateSnapshot();
+        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
+        try {
+          await set(ref(this.rtdb, `pill_sync/${safeKey}`), {
+            mastery: state.mastery || {},
+            wrongIds: state.wrongIds || [],
+            customImages: state.customImages || {},
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error('完整同步至雲端失敗:', err);
+        }
+      }
+    };
+
     window.connectWithCustomCode = async function () {
       const input = document.getElementById('custom-sync-code-input');
       const btn = document.getElementById('connect-sync-btn');
@@ -719,7 +762,7 @@ const analytics = getAnalytics(app);
       }
 
       if (!window.CloudSync || !window.CloudSync.rtdb) {
-        const msg = '尚未在程式碼第 369 行的 FIREBASE_CONFIG 填入完整金鑰（需包含 apiKey 與 databaseURL）！';
+        const msg = '尚未在程式碼的 FIREBASE_CONFIG 填入完整金鑰（需包含 apiKey 與 databaseURL）！';
         if (window.CloudSync) window.CloudSync.showSyncError(msg);
         window.showToast('尚未填入 Firebase 金鑰，請看設定視窗提示');
         return;
@@ -750,26 +793,6 @@ const analytics = getAnalytics(app);
           btn.textContent = '連線同步';
         }
       }
-    };
-
-    window.connectWithCustomCode = function () {
-      const input = document.getElementById('custom-sync-code-input');
-      const code = (input?.value || '').trim();
-      if (code.length < 4) {
-        window.showToast('請輸入至少 4 個字元的自訂代碼');
-        return;
-      }
-      localStorage.setItem('bare_tablet_sync_room', code);
-      window.CloudSync.syncRoomId = code;
-
-      if (!window.CloudSync.rtdb) {
-        window.showToast('尚未在程式碼內填入 FIREBASE_CONFIG 金鑰喔！');
-        return;
-      }
-
-      window.CloudSync.updateAuthUI(true, true);
-      window.CloudSync.startRealtimeSync(code);
-      window.showToast(`已成功連線至專屬代碼「${code}」並開啟即時同步！`);
     };
 
     window.forcePushAllToCloud = async function () {
