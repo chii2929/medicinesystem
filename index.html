@@ -87,7 +87,11 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white border border-muji-border text-muji-text hover:bg-muji-sageLight transition shadow-sm" title="圖片匯入與進度備份">
+        <button onclick="openBackupModal()" id="header-sync-badge" class="px-2.5 py-1.5 rounded-xl bg-white border border-muji-border text-[11px] font-semibold text-muji-muted hover:bg-muji-sageLight transition shadow-sm flex items-center gap-1.5" title="跨裝置雲端同步狀態">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+          <span id="sync-label">本機模式</span>
+        </button>
+        <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white border border-muji-border text-muji-text hover:bg-muji-sageLight transition shadow-sm" title="雲端同步、圖片匯入與備份">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -397,8 +401,71 @@
   <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-muji-border shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-muji-text">圖片匯入與進度管理</h3>
+        <h3 class="text-base font-bold text-muji-text">跨裝置同步與圖片管理</h3>
         <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-muji-muted hover:bg-muji-bg">✕</button>
+      </div>
+
+      <!-- 0. 跨裝置登入與雲端即時同步 -->
+      <div class="p-4 rounded-2xl bg-muji-slateLight/60 border border-muji-slate/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-muji-slate">☁️ 跨裝置登入與即時同步</div>
+          <span id="modal-sync-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-muji-muted border border-muji-border">尚未登入</span>
+        </div>
+
+        <!-- 已登入狀態顯示區 -->
+        <div id="auth-logged-in-box" class="hidden space-y-2.5">
+          <div class="p-2.5 rounded-xl bg-white border border-muji-border text-[11px] space-y-1">
+            <div class="text-muji-muted">目前登入帳號：</div>
+            <div id="auth-user-email" class="font-bold text-muji-text break-all">user@example.com</div>
+            <div class="text-[10px] text-muji-muted break-all">同步代碼：<span id="auth-user-uid" class="font-mono"></span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="forcePushAllToCloud()" class="py-2 rounded-xl bg-muji-sage text-white text-xs font-bold hover:opacity-90 transition">
+              立即強制上傳同步
+            </button>
+            <button onclick="handleCloudLogout()" class="py-2 rounded-xl bg-white border border-muji-border text-muji-rose text-xs font-bold hover:bg-muji-roseLight transition">
+              登出帳號
+            </button>
+          </div>
+        </div>
+
+        <!-- 未登入狀態表單區 -->
+        <div id="auth-logged-out-box" class="space-y-2.5">
+          <p class="text-[11px] text-muji-muted leading-relaxed">
+            登入同一組帳號後，手機與電腦上的<strong class="text-muji-text">精熟進度、錯題本與裁切照片</strong>皆會自動雲端同步。
+          </p>
+          <button onclick="handleGoogleLogin()" class="w-full py-2.5 rounded-xl bg-white border border-muji-border text-muji-text text-xs font-bold flex items-center justify-center gap-2 hover:bg-muji-bg transition shadow-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+            使用 Google 帳號一鍵登入
+          </button>
+
+          <div class="space-y-1.5 pt-1">
+            <input type="email" id="auth-email-input" placeholder="或輸入 Email 信箱..." class="w-full px-3 py-2 rounded-xl border border-muji-border bg-white text-xs focus:outline-none focus:border-muji-slate" />
+            <input type="password" id="auth-pass-input" placeholder="輸入密碼 (至少 6 碼)..." class="w-full px-3 py-2 rounded-xl border border-muji-border bg-white text-xs focus:outline-none focus:border-muji-slate" />
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button onclick="handleEmailAuth('login')" class="py-2 rounded-xl bg-muji-slate text-white text-xs font-bold hover:opacity-90 transition">
+                Email 登入
+              </button>
+              <button onclick="handleEmailAuth('register')" class="py-2 rounded-xl bg-white border border-muji-slate/40 text-muji-slate text-xs font-bold hover:bg-muji-slateLight transition">
+                註冊新帳號
+              </button>
+            </div>
+          </div>
+
+          <!-- GitHub Pages 自行貼上雲端連線設定區塊 -->
+          <details class="pt-1">
+            <summary class="text-[11px] text-muji-slate font-semibold cursor-pointer select-none">⚙️ GitHub 部署連線金鑰設定 (點此展開)</summary>
+            <div class="mt-2 space-y-2 p-2.5 rounded-xl bg-white border border-muji-border">
+              <p class="text-[10px] text-muji-muted leading-relaxed">
+                在 GitHub Pages 運行時，請貼上你的雲端專案連線 JSON（或在 HTML 原始碼中填入 <code class="font-bold">GITHUB_CLOUD_CONFIG</code>）：
+              </p>
+              <textarea id="custom-cloud-config-input" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2 rounded-lg border border-muji-border text-[10px] font-mono focus:outline-none"></textarea>
+              <button onclick="saveCustomCloudConfig()" class="w-full py-1.5 rounded-lg bg-muji-text text-white text-[11px] font-bold">
+                儲存並啟用雲端連線
+              </button>
+            </div>
+          </details>
+        </div>
       </div>
 
       <!-- 1. 九宮格圖鑑自動裁切匯入器 -->
@@ -462,6 +529,300 @@
       提示訊息
     </div>
   </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    
+    // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBZymcNouSpgH1TqUDrMRJwF3gWf8S0sRg",
+  authDomain: "medicinesystem-53eb5.firebaseapp.com",
+  projectId: "medicinesystem-53eb5",
+  storageBucket: "medicinesystem-53eb5.firebasestorage.app",
+  messagingSenderId: "193081010033",
+  appId: "1:193081010033:web:88a62d385b9220e366f8d0",
+  measurementId: "G-53T2ZGJC1F"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+    window.CloudSync = {
+      app: null,
+      auth: null,
+      db: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'bare-tablet-github-app',
+      unsubProgress: null,
+      unsubImages: null,
+
+      getResolvedConfig() {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          try { return JSON.parse(__firebase_config); } catch (e) {}
+        }
+        if (GITHUB_CLOUD_CONFIG && typeof GITHUB_CLOUD_CONFIG === 'object') {
+          return GITHUB_CLOUD_CONFIG;
+        }
+        try {
+          const saved = localStorage.getItem('bare_tablet_cloud_cfg');
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return null;
+      },
+
+      async init() {
+        const cfg = this.getResolvedConfig();
+        if (!cfg || !cfg.apiKey) {
+          this.updateAuthUI(null, false);
+          return;
+        }
+
+        try {
+          this.app = initializeApp(cfg);
+          this.auth = getAuth(this.app);
+          this.db = getFirestore(this.app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(this.auth, __initial_auth_token);
+          }
+
+          onAuthStateChanged(this.auth, (user) => {
+            this.user = user;
+            this.updateAuthUI(user, true);
+            if (user) {
+              this.startRealtimeSync(user.uid);
+            } else {
+              this.stopRealtimeSync();
+            }
+          });
+        } catch (err) {
+          console.error('雲端初始化失敗:', err);
+          this.updateAuthUI(null, false);
+        }
+      },
+
+      updateAuthUI(user, isConfigured) {
+        const dot = document.getElementById('sync-dot');
+        const label = document.getElementById('sync-label');
+        const modalStatus = document.getElementById('modal-sync-status');
+        const inBox = document.getElementById('auth-logged-in-box');
+        const outBox = document.getElementById('auth-logged-out-box');
+        const emailEl = document.getElementById('auth-user-email');
+        const uidEl = document.getElementById('auth-user-uid');
+
+        if (user) {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          if (label) label.textContent = user.isAnonymous ? '已連線' : '雲端同步中';
+          if (modalStatus) {
+            modalStatus.textContent = '已連線同步';
+            modalStatus.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-muji-sageLight text-muji-sage';
+          }
+          if (inBox) inBox.classList.remove('hidden');
+          if (outBox) outBox.classList.add('hidden');
+          if (emailEl) emailEl.textContent = user.email || (user.isAnonymous ? '環境訪客帳號' : '已驗證帳號');
+          if (uidEl) uidEl.textContent = user.uid;
+        } else {
+          if (dot) dot.className = isConfigured ? 'w-2 h-2 rounded-full bg-amber-400' : 'w-2 h-2 rounded-full bg-gray-400';
+          if (label) label.textContent = isConfigured ? '未登入' : '本機模式';
+          if (modalStatus) {
+            modalStatus.textContent = isConfigured ? '等待登入' : '尚未設定金鑰';
+            modalStatus.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-muji-muted border border-muji-border';
+          }
+          if (inBox) inBox.classList.add('hidden');
+          if (outBox) outBox.classList.remove('hidden');
+        }
+      },
+
+      startRealtimeSync(uid) {
+        if (!this.db || !uid) return;
+        this.stopRealtimeSync();
+
+        // 1. 監聽學習進度與錯題本 (嚴格遵守 /artifacts/{appId}/users/{userId}/{collectionName})
+        const progressRef = doc(this.db, 'artifacts', this.appId, 'users', uid, 'study_state', 'main');
+        this.unsubProgress = onSnapshot(progressRef, (snap) => {
+          if (!snap.exists()) {
+            // 若雲端尚無資料，自動將目前本機進度推送至雲端
+            this.pushProgressToCloud();
+            return;
+          }
+          const data = snap.data();
+          if (data && window.applyCloudProgress) {
+            window.applyCloudProgress(data);
+          }
+        }, (err) => {
+          console.error('同步進度監聽錯誤:', err);
+        });
+
+        // 2. 監聽各自獨立儲存的實物照片（避免單一文件超過 1MB 限制）
+        const imagesCol = collection(this.db, 'artifacts', this.appId, 'users', uid, 'drug_images');
+        this.unsubImages = onSnapshot(imagesCol, (snapshot) => {
+          const cloudImgs = {};
+          snapshot.forEach(docSnap => {
+            const d = docSnap.data();
+            if (d && d.dataUrl) {
+              cloudImgs[docSnap.id] = d.dataUrl;
+            }
+          });
+          if (window.applyCloudImages) {
+            window.applyCloudImages(cloudImgs);
+          }
+        }, (err) => {
+          console.error('同步圖片監聽錯誤:', err);
+        });
+      },
+
+      stopRealtimeSync() {
+        if (this.unsubProgress) { this.unsubProgress(); this.unsubProgress = null; }
+        if (this.unsubImages) { this.unsubImages(); this.unsubImages = null; }
+      },
+
+      async pushProgressToCloud() {
+        if (!this.db || !this.user || !window.getAppStateSnapshot) return;
+        const state = window.getAppStateSnapshot();
+        const progressRef = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'study_state', 'main');
+        try {
+          await setDoc(progressRef, {
+            mastery: state.mastery || {},
+            wrongIds: state.wrongIds || [],
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.error('上傳進度至雲端失敗:', err);
+        }
+      },
+
+      async pushSingleImageToCloud(drugId, dataUrl) {
+        if (!this.db || !this.user || !dataUrl) return;
+        const imgRef = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'drug_images', String(drugId));
+        try {
+          await setDoc(imgRef, {
+            drugId: Number(drugId),
+            dataUrl: dataUrl,
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error(`上傳 #${drugId} 圖片失敗:`, err);
+        }
+      },
+
+      async clearCloudImages(ids) {
+        if (!this.db || !this.user || !Array.isArray(ids)) return;
+        for (const id of ids) {
+          try {
+            const imgRef = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'drug_images', String(id));
+            await deleteDoc(imgRef);
+          } catch (e) {}
+        }
+      }
+    };
+
+    window.saveCustomCloudConfig = function () {
+      const raw = document.getElementById('custom-cloud-config-input')?.value || '';
+      try {
+        const parsed = JSON.parse(raw.trim());
+        if (!parsed.apiKey || !parsed.projectId) {
+          window.showToast('格式不完整，需包含 apiKey 與 projectId');
+          return;
+        }
+        localStorage.setItem('bare_tablet_cloud_cfg', JSON.stringify(parsed));
+        window.showToast('連線設定已儲存，正在重新啟動雲端服務...');
+        setTimeout(() => location.reload(), 600);
+      } catch (e) {
+        window.showToast('JSON 格式錯誤，請檢查括號與引號');
+      }
+    };
+
+    window.handleGoogleLogin = async function () {
+      if (!window.CloudSync.auth) {
+        window.showToast('請先展開下方設定貼上雲端連線金鑰！');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(window.CloudSync.auth, provider);
+        window.showToast('Google 帳號登入成功！已開啟跨裝置自動同步');
+      } catch (err) {
+        window.showToast('登入失敗：' + (err.message || '請確認網域已加入授權清單'));
+      }
+    };
+
+    window.handleEmailAuth = async function (mode) {
+      if (!window.CloudSync.auth) {
+        window.showToast('請先展開下方設定貼上雲端連線金鑰！');
+        return;
+      }
+      const email = (document.getElementById('auth-email-input')?.value || '').trim();
+      const pass = document.getElementById('auth-pass-input')?.value || '';
+      if (!email || pass.length < 6) {
+        window.showToast('請輸入有效 Email 與至少 6 碼密碼');
+        return;
+      }
+      try {
+        if (mode === 'register') {
+          await createUserWithEmailAndPassword(window.CloudSync.auth, email, pass);
+          window.showToast('帳號註冊並登入成功！');
+        } else {
+          await signInWithEmailAndPassword(window.CloudSync.auth, email, pass);
+          window.showToast('登入成功！正在同步雲端進度...');
+        }
+      } catch (err) {
+        window.showToast('驗證失敗：' + (err.message || '請檢查帳號密碼'));
+      }
+    };
+
+    window.handleCloudLogout = async function () {
+      if (!window.CloudSync.auth) return;
+      await signOut(window.CloudSync.auth);
+      window.showToast('已登出雲端帳號');
+    };
+
+    window.forcePushAllToCloud = async function () {
+      if (!window.CloudSync.user || !window.getAppStateSnapshot) return;
+      window.showToast('正在強制同步所有進度與照片至雲端...');
+      await window.CloudSync.pushProgressToCloud();
+      const state = window.getAppStateSnapshot();
+      const entries = Object.entries(state.customImages || {});
+      for (const [id, dataUrl] of entries) {
+        await window.CloudSync.pushSingleImageToCloud(id, dataUrl);
+      }
+      window.showToast(`雲端同步完成！(含 ${entries.length} 張實物照片)`);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedCfg = localStorage.getItem('bare_tablet_cloud_cfg');
+      const cfgInput = document.getElementById('custom-cloud-config-input');
+      if (savedCfg && cfgInput) cfgInput.value = savedCfg;
+      window.CloudSync.init();
+    });
+  </script>
 
   <script>
     // ==================== 完整 100 題裸錠資料庫 (含學名、藥理分類、特殊形狀與易混淆規則) ====================
@@ -538,42 +899,80 @@
       { id: 70, brand: "Lipitor 10mg", acceptNames: ["lipitor 10", "lipitor 10mg"], requireDose: true, strength: "10mg/tab", generic: "Atorvastatin", category: "心血管/Statin降血脂", imprint: "PD 155 / 10", features: "白色橢圓形膜衣錠，一面刻 10", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "區分 Lipitor 10mg v.s. Lipitor 20mg (刻字 20)", oldDiff: "舊版同為 Lipitor 10mg" },
       { id: 71, brand: "Concor 5mg", acceptNames: ["concor", "concor 5", "concor 5mg"], requireDose: false, strength: "5mg/tab", generic: "Bisoprolol", category: "心血管/β1選擇性阻斷劑", imprint: "單面刻痕", features: "淡黃色心形膜衣錠，中央有刻痕", shape: "heart", color: "#F9E79F", hasScore: true, vsNote: "", oldDiff: "舊版同為 Concor 5mg" },
       { id: 72, brand: "Cravit", acceptNames: ["cravit", "cravit 500", "cravit 500mg"], requireDose: false, strength: "500mg/tab", generic: "Levofloxacin", category: "感染症/FQ類廣效抗生素", imprint: "DL / 刻痕", features: "淡粉紅色長橢圓形膜衣錠，有刻痕", shape: "oval", color: "#FADBD8", hasScore: true, vsNote: "", oldDiff: "舊版同為 Cravit" },
-      { id: 73, brand: "Mopride", acceptNames: ["mopride", "mopride 5", "mopride 5mg"], requireDose: false, strength: "5mg/tab", generic: "Mosapride", category: "腸胃道/促進胃腸蠕動", imprint: "MP", features: "白色圓形膜衣錠，刻字 MP", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Mopride" },
-      { id: 74, brand: "Doxycycline", acceptNames: ["doxycycline", "doxymycin", "doxycycline 100", "doxycycline 100mg"], requireDose: false, strength: "100mg/cap", generic: "Doxycycline", category: "感染症/四環黴素類", imprint: "無特殊刻字", features: "綠色/藍綠色硬膠囊", shape: "capsule", color: "#27AE60", color2: "#27AE60", hasScore: false, vsNote: "", oldDiff: "舊版同為 Doxycycline" },
-      { id: 75, brand: "Gascon", acceptNames: ["gascon", "gascon 40", "gascon 40mg"], requireDose: false, strength: "40mg/tab", generic: "Dimethicone (Simethicone)", category: "腸胃道/消脹氣劑", imprint: "無特殊刻字", features: "白色圓形錠", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Gascon" },
-      { id: 76, brand: "Co-Diovan", acceptNames: ["co-diovan", "codiovan", "co diovan", "co-diovan 80 12.5"], requireDose: false, strength: "80mg+12.5mg/tab", generic: "Valsartan + Hydrochlorothiazide", category: "心血管/複方降血壓", imprint: "HGH / CG", features: "淡橘色橢圓形膜衣錠，刻字 HGH CG", shape: "oval", color: "#FAD7A0", hasScore: false, vsNote: "", oldDiff: "舊版同為 Co-Diovan" },
-      { id: 77, brand: "Diflucan", acceptNames: ["diflucan", "diflucan 50", "diflucan 50mg"], requireDose: false, strength: "50mg/cap", generic: "Fluconazole", category: "感染症/抗黴菌劑", imprint: "FLU-50", features: "藍綠色頭＋白色身雙色膠囊，印有 FLU-50", shape: "capsule", color: "#5DADE2", color2: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Diflucan" },
-      { id: 78, brand: "Harnalidge 0.2mg", acceptNames: ["harnalidge 0.2", "harnalidge 0.2mg"], requireDose: true, strength: "0.2mg/tab", generic: "Tamsulosin", category: "泌尿系統/攝護腺肥大", imprint: "0.2 / 404", features: "白色口腔崩散錠，刻字 0.2", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "區分 Harnalidge 0.2mg v.s. Harnalidge OCAS 0.4mg (黃色刻 04)", oldDiff: "舊版同為 Harnalidge 0.2mg" },
-      { id: 79, brand: "Prednisolone", acceptNames: ["prednisolone", "prednisolone 5", "prednisolone 5mg"], requireDose: false, strength: "5mg/tab", generic: "Prednisolone", category: "內分泌免疫/類固醇", imprint: "CCP / 003", features: "粉紅色圓形錠，刻字 CCP 003", shape: "round", color: "#F5B7B1", hasScore: true, vsNote: "", oldDiff: "舊版同為 Prednisolone" },
-      { id: 80, brand: "Tritace", acceptNames: ["tritace", "tritace 2.5", "tritace 2.5mg"], requireDose: false, strength: "2.5mg/tab", generic: "Ramipril", category: "心血管/ACEI降血壓", imprint: "2.5 / HMR", features: "淡黃色長橢圓形錠，有刻痕，刻 2.5 HMR", shape: "oval", color: "#F9E79F", hasScore: true, vsNote: "", oldDiff: "舊版同為 Tritace" },
-      { id: 81, brand: "Nimotop", acceptNames: ["nimotop", "nimotop 30", "nimotop 30mg"], requireDose: false, strength: "30mg/tab", generic: "Nimodipine", category: "神經循環/腦血管擴張", imprint: "SK", features: "黃色圓形膜衣錠，刻字 SK", shape: "round", color: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Nimotop" },
-      { id: 82, brand: "Protase", acceptNames: ["protase", "protease", "protase 280", "protase 280mg"], requireDose: false, strength: "280mg/tab", generic: "Bromelain + L-Cysteine", category: "消炎消腫/蛋白分解酵素", imprint: "無特殊刻字", features: "黃色糖衣圓錠", shape: "round", color: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Protase" },
-      { id: 83, brand: "Berotec", acceptNames: ["berotec", "berotec 2.5", "berotec 2.5mg"], requireDose: false, strength: "2.5mg/tab", generic: "Fenoterol", category: "呼吸系統/β2支氣管擴張", imprint: "單面刻痕", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Berotec" },
-      { id: 84, brand: "Tegretol", acceptNames: ["tegretol", "tegretol 200", "tegretol 200mg"], requireDose: false, strength: "200mg/tab", generic: "Carbamazepine", category: "中樞神經/抗癲癇三叉神經痛", imprint: "G K / CG", features: "白色圓形扁平錠，有刻痕，刻 GK CG", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Tegretol" },
-      { id: 85, brand: "Ponstan", acceptNames: ["ponstan", "ponstan 250", "ponstan 250mg"], requireDose: false, strength: "250mg/cap", generic: "Mefenamic acid", category: "消炎止痛/NSAID", imprint: "SP002", features: "淡黃色與淺藍色雙色膠囊，印有 SP002", shape: "capsule", color: "#F9E79F", color2: "#AED6F1", hasScore: false, vsNote: "", oldDiff: "舊版同為 Ponstan" },
-      { id: 86, brand: "PZA", acceptNames: ["pza", "pyrazinamide", "pza 500", "pza 500mg"], requireDose: false, strength: "500mg/tab", generic: "Pyrazinamide", category: "感染症/第一線抗結核藥", imprint: "P / 312", features: "白色圓形錠，刻字 P 與 312", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "⚠️ 注意同刻字 312：PZA (圓錠) v.s. Vytorin (橢圓錠)", oldDiff: "舊版同為 PZA" },
-      { id: 87, brand: "Vytorin", acceptNames: ["vytorin", "vytorin 10 20", "vytorin 10mg 20mg"], requireDose: false, strength: "10mg+20mg/tab", generic: "Ezetimibe + Simvastatin", category: "心血管/複方降血脂", imprint: "312", features: "白色長橢圓形錠，刻字 312", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "⚠️ 注意同刻字 312：Vytorin (橢圓錠) v.s. PZA (圓錠)", oldDiff: "舊版同為 Vytorin" },
-      { id: 88, brand: "Suwell", acceptNames: ["suwell", "sunwell"], requireDose: false, strength: "200mg+480mg+25mg/tab", generic: "Al(OH)3 + Mg(OH)2 + Simethicone", category: "腸胃道/複方制酸消脹氣", imprint: "EP", features: "白色圓形大錠，刻字 EP", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Suwell" },
-      { id: 89, brand: "Metisone", acceptNames: ["metisone", "metisone 4", "metisone 4mg"], requireDose: false, strength: "4mg/tab", generic: "Methylprednisolone", category: "內分泌免疫/類固醇", imprint: "YSP / 60", features: "白色圓形錠，刻字 YSP 60", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Metisone" },
-      { id: 90, brand: "Amiodarone", acceptNames: ["amiodarone", "cordarone", "amiodarone 200", "amiodarone 200mg"], requireDose: false, strength: "200mg/tab", generic: "Amiodarone", category: "心血管/第III類抗心律不整", imprint: "ADARONE", features: "白色圓形錠，刻字 ADARONE 並有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Amiodarone 200mg" },
-      { id: 91, brand: "Xyzal", acceptNames: ["xyzal", "xyzal 5", "xyzal 5mg"], requireDose: false, strength: "5mg/tab", generic: "Levocetirizine", category: "呼吸過敏/二代抗組織胺", imprint: "Y", features: "白色橢圓形膜衣錠，兩面均刻有 Y", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Xyzal" },
-      { id: 92, brand: "Stilnox 10mg", acceptNames: ["stilnox", "stilnox 10", "stilnox 10mg"], requireDose: true, strength: "10mg/tab", generic: "Zolpidem", category: "中樞神經/非BZD安眠藥", imprint: "SN 10 / 刻痕", features: "白色長橢圓形膜衣錠，有刻痕", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "區分 Stilnox 10mg (白長橢圓) v.s. Stilnox CR 6.25mg (粉紅圓錠刻 ZMP)", oldDiff: "舊版同為 Stilnox" },
-      { id: 93, brand: "Mycostatin", acceptNames: ["mycostatin", "nystatin", "mycostatin 0.5mu"], requireDose: false, strength: "500,000 U (0.5MU)/tab", generic: "Nystatin", category: "感染症/口腔腸道抗黴菌", imprint: "無特殊刻字", features: "褐色糖衣圓錠（講義特別劃掉 Losec 改為 Mycostatin）", shape: "round", color: "#A04000", hasScore: false, vsNote: "", oldDiff: "⚠️ 講義重點修正：非 Losec，為 Mycostatin" },
-      { id: 94, brand: "Keto", acceptNames: ["keto", "ketotifen", "keto 1", "keto 1mg"], requireDose: false, strength: "1mg/tab", generic: "Ketotifen", category: "呼吸過敏/抗組織胺肥大細胞穩定", imprint: "刻痕", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Keto" },
+      { id: 73, brand: "Mopride", acceptNames: ["mopride", "mopride 5", "mopride 5mg"], requireDose: false, strength: "5mg/tab", generic: "Mosapride", category: "腸胃道/促進腸胃蠕動", imprint: "MP / MIP", features: "白色長橢圓形膜衣錠，有刻痕", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Mopride" },
+      { id: 74, brand: "Doxycycline", acceptNames: ["doxycycline", "doxymycin", "vibramycin", "doxycycline 100"], requireDose: false, strength: "100mg/cap", generic: "Doxycycline", category: "感染症/四環黴素類", imprint: "STD", features: "綠色膠囊，印有品牌字樣", shape: "capsule", color: "#2E86C1", color2: "#28B463", hasScore: false, vsNote: "", oldDiff: "舊版標註 Vibramycin / Doxymycin" },
+      { id: 75, brand: "Gascon", acceptNames: ["gascon", "gascon 40", "gascon 40mg"], requireDose: false, strength: "40mg/tab", generic: "Dimethicone", category: "腸胃道/消脹氣劑", imprint: "單面刻痕", features: "白色圓形扁平錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Gascon" },
+      { id: 76, brand: "Co-Diovan", acceptNames: ["co-diovan", "codiovan", "co diovan", "co-diovan 80 12.5"], requireDose: false, strength: "80mg+12.5mg/tab", generic: "Valsartan + HCTZ", category: "心血管/複方降血壓", imprint: "HGH / CG", features: "淡橘紅色橢圓形膜衣錠，刻字 HGH CG", shape: "oval", color: "#F5B7B1", hasScore: false, vsNote: "", oldDiff: "舊版同為 Co-Diovan" },
+      { id: 77, brand: "Diflucan", acceptNames: ["diflucan", "diflucan 50", "diflucan 50mg"], requireDose: false, strength: "50mg/cap", generic: "Fluconazole", category: "感染症/抗黴菌劑", imprint: "FLU-50 / Pfizer", features: "藍綠頭＋白色身雙色膠囊，印 FLU-50", shape: "capsule", color: "#5DADE2", color2: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Diflucan" },
+      { id: 78, brand: "Harnalidge 0.2mg", acceptNames: ["harnalidge 0.2", "harnalidge 0.2mg"], requireDose: true, strength: "0.2mg/tab", generic: "Tamsulosin", category: "泌尿系統/攝護腺肥大", imprint: "0.2 / 404", features: "白色口腔崩散圓錠，刻 0.2 / 404", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "區分 Harnalidge 0.2mg (白色圓錠) v.s. Harnalidge OCAS 0.4mg (黃色膜衣錠)", oldDiff: "舊版同為 Harnalidge 0.2mg" },
+      { id: 79, brand: "Prednisolone", acceptNames: ["prednisolone", "prednisolone 5", "prednisolone 5mg"], requireDose: false, strength: "5mg/tab", generic: "Prednisolone", category: "內分泌免疫/類固醇", imprint: "CCP / 003", features: "粉紅色圓形錠，刻字 CCP 003", shape: "round", color: "#FADBD8", hasScore: true, vsNote: "", oldDiff: "舊版同為 Prednisolone" },
+      { id: 80, brand: "Tritace", acceptNames: ["tritace", "tritace 2.5", "tritace 2.5mg"], requireDose: false, strength: "2.5mg/tab", generic: "Ramipril", category: "心血管/ACEI降血壓", imprint: "2.5 / HMR", features: "淡黃色長橢圓形錠，刻字 2.5 HMR 並有刻痕", shape: "oval", color: "#F9E79F", hasScore: true, vsNote: "", oldDiff: "舊版同為 Tritace" },
+      { id: 81, brand: "Nimotop", acceptNames: ["nimotop", "nimotop 30", "nimotop 30mg"], requireDose: false, strength: "30mg/tab", generic: "Nimodipine", category: "神經循環/腦血管擴張", imprint: "SK / 十字標誌", features: "黃色圓形膜衣錠，一面刻 SK", shape: "round", color: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Nimotop" },
+      { id: 82, brand: "Protase", acceptNames: ["protase", "protease", "protase 280", "protase 280mg"], requireDose: false, strength: "280mg/tab", generic: "Bromelain + L-Cysteine", category: "消炎消腫/蛋白分解酵素", imprint: "無特殊刻字", features: "白色圓形腸溶糖衣錠", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版標註 Protease" },
+      { id: 83, brand: "Berotec", acceptNames: ["berotec", "berotec 2.5", "berotec 2.5mg"], requireDose: false, strength: "2.5mg/tab", generic: "Fenoterol", category: "呼吸系統/支氣管擴張", imprint: "單面刻痕", features: "白色圓形扁平錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Berotec" },
+      { id: 84, brand: "Tegretol", acceptNames: ["tegretol", "tegreto", "tegretol 200", "tegretol 200mg"], requireDose: false, strength: "200mg/tab", generic: "Carbamazepine", category: "中樞神經/抗癲癇三叉神經痛", imprint: "G K / CG", features: "白色圓形扁平錠，刻字 G K / CG 並有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Tegretol" },
+      { id: 85, brand: "Ponstan", acceptNames: ["ponstan", "ponstan 250", "ponstan 250mg"], requireDose: false, strength: "250mg/cap", generic: "Mefenamic acid", category: "消炎止痛/NSAIDs", imprint: "SP 002", features: "淺藍頭＋黃色身雙色膠囊，印有 SP 002", shape: "capsule", color: "#85C1E9", color2: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Ponstan" },
+      { id: 86, brand: "PZA", acceptNames: ["pza", "pyrazinamide", "pza 500", "pza 500mg"], requireDose: false, strength: "500mg/tab", generic: "Pyrazinamide", category: "感染症/抗結核病藥", imprint: "P / 刻痕", features: "白色圓形錠，一面刻 P 另一面刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "注意與 #87 Vytorin 刻字 312 區分", oldDiff: "舊版同為 PZA" },
+      { id: 87, brand: "Vytorin", acceptNames: ["vytorin", "vytorin 10 20", "vytorin 10+20"], requireDose: false, strength: "10mg+20mg/tab", generic: "Ezetimibe + Simvastatin", category: "心血管/複方降血脂", imprint: "312", features: "白色膠囊形/長橢圓錠，一面刻 312", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "刻字 312 為 Vytorin 10/20 特徵", oldDiff: "⚠️ 新題更新（舊版曾考 Zestril）" },
+      { id: 88, brand: "Suwell", acceptNames: ["suwell", "sunwell"], requireDose: false, strength: "200mg+480mg+25mg/tab", generic: "Aluminium + Magnesium + Oxethazaine", category: "腸胃道/局部麻醉制酸劑", imprint: "EP", features: "雙層圓錠（白＋粉/淡黃層），刻字 EP", shape: "round", color: "#FADBD8", hasScore: false, vsNote: "", oldDiff: "舊版同為 Suwell" },
+      { id: 89, brand: "Metisone", acceptNames: ["metisone", "metisone 4", "metisone 4mg"], requireDose: false, strength: "4mg/tab", generic: "Methylprednisolone", category: "內分泌免疫/類固醇", imprint: "YSP / 60", features: "白色橢圓形錠，刻字 YSP 60 並有刻痕", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Metisone" },
+      { id: 90, brand: "Amiodarone", acceptNames: ["amiodarone", "cordarone", "amiodarone 200", "amiodarone 200mg"], requireDose: false, strength: "200mg/tab", generic: "Amiodarone", category: "心血管/第三類抗心律不整", imprint: "AMIODARONE / 200", features: "白色圓形錠，刻字 AMIODARONE 200 並有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Amiodarone" },
+      { id: 91, brand: "Xyzal", acceptNames: ["xyzal", "xyzal 5", "xyzal 5mg"], requireDose: false, strength: "5mg/tab", generic: "Levocetirizine", category: "呼吸過敏/二代抗組織胺", imprint: "Y / Y", features: "白色長橢圓形膜衣錠，兩面均刻 Y", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Xyzal" },
+      { id: 92, brand: "Stilnox CR 6.25mg", acceptNames: ["stilnox cr", "stilnox cr 6.25", "stilnox cr 6.25mg", "stilnox 6.25"], requireDose: true, strength: "6.25mg/tab", generic: "Zolpidem", category: "中樞神經/非苯二氮平安眠藥", imprint: "ZMP", features: "粉紅色圓形雙層持續性藥效錠，刻字 ZMP", shape: "round", color: "#F5B7B1", hasScore: false, vsNote: "區分 Stilnox CR 6.25mg (粉紅圓錠 ZMP) v.s. Stilnox 10mg (白色長條錠)", oldDiff: "舊版標註 Stilnox CR" },
+      { id: 93, brand: "Mycostatin", acceptNames: ["mycostatin", "nystatin", "mycostatin 0.5mu"], requireDose: false, strength: "500,000 U/tab", generic: "Nystatin", category: "感染症/抗念珠菌黴菌", imprint: "無特殊刻字", features: "黃棕色圓形糖衣錠", shape: "round", color: "#D5B895", hasScore: false, vsNote: "", oldDiff: "⚠️ 講義特別劃掉 Losec 改為 Mycostatin" },
+      { id: 94, brand: "Keto", acceptNames: ["keto", "ketotifen", "keto 1", "keto 10"], requireDose: false, strength: "1mg/tab", generic: "Ketotifen", category: "呼吸過敏/抗組織胺肥大細胞穩定", imprint: "YSP", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Keto" },
       { id: 95, brand: "Neurontin 300mg", acceptNames: ["neurontin 300", "neurontin 300mg"], requireDose: true, strength: "300mg/cap", generic: "Gabapentin", category: "中樞神經/抗癲癇神經痛", imprint: "Neurontin 300mg", features: "全黃色硬膠囊，印有 Neurontin 300mg", shape: "capsule", color: "#F7DC6F", color2: "#F7DC6F", hasScore: false, vsNote: "區分 #95 Neurontin 300mg (黃膠囊) v.s. #54 Neurontin 100mg (白膠囊)", oldDiff: "舊版同為 Neurontin 300mg" },
-      { id: 96, brand: "You-Jet", acceptNames: ["you-jet", "youjet", "you jet", "you-jet 50"], requireDose: false, strength: "50mg/tab", generic: "Sertraline", category: "中樞神經/SSRI抗憂鬱", imprint: "NK / 380", features: "白色長橢圓形膜衣錠，刻字 NK 380", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 You-Jet" },
-      { id: 97, brand: "Eltroxin", acceptNames: ["eltroxin", "thyroxine", "eltroxin 50", "eltroxin 100"], requireDose: false, strength: "50mcg / 100mcg/tab", generic: "Levothyroxine", category: "內分泌/甲狀腺素", imprint: "GS 11E / 50 (或 100)", features: "白色圓形錠，一面刻 GS 11E 另一面刻劑量數字", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Eltroxin" },
-      { id: 98, brand: "Aprovel", acceptNames: ["aprovel", "aprovel 150", "aprovel 150mg"], requireDose: false, strength: "150mg/tab", generic: "Irbesartan", category: "心血管/ARB降血壓", imprint: "2872", features: "白色橢圓形雙凸錠，一面愛心標誌一面刻 2872", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Aprovel" },
-      { id: 99, brand: "Setron", acceptNames: ["setron", "setron 2", "setron 2mg"], requireDose: false, strength: "2mg/tab", generic: "Granisetron", category: "腸胃腫瘤/5-HT3止吐劑", imprint: "608 / NIK", features: "白色三角形膜衣錠，刻字 608 / NIK", shape: "triangle", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Setron" },
-      { id: 100, brand: "Dilatrend 6.25mg", acceptNames: ["dilatrend 6.25", "dilatrend 6.25mg"], requireDose: true, strength: "6.25mg/tab", generic: "Carvedilol", category: "心血管/αβ阻斷劑心衰竭", imprint: "S / 刻痕", features: "淡黃色圓形錠，刻字 S 並有刻痕", shape: "round", color: "#F9E79F", hasScore: true, vsNote: "區分 Dilatrend 6.25mg (淡黃) v.s. Dilatrend 25mg (白色)", oldDiff: "舊版同為 Dilatrend 6.25mg" }
+      { id: 96, brand: "You-Jet", acceptNames: ["you-jet", "youjet", "you jet", "zoloft", "you-jet 50"], requireDose: false, strength: "50mg/tab", generic: "Sertraline", category: "中樞神經/SSRI抗憂鬱", imprint: "NKNK / 380", features: "白色長橢圓形膜衣錠，刻字 NKNK 380 並有刻痕", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 You-Jet" },
+      { id: 97, brand: "Eltroxin", acceptNames: ["eltroxin", "thyroxin", "eltroxin 50", "eltroxin 100"], requireDose: false, strength: "50mcg / 100mcg/tab", generic: "Levothyroxine", category: "內分泌/甲狀腺素", imprint: "GS 11E / 50 (或 100)", features: "白色圓形錠，刻字 GS 11E", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Eltroxin" },
+      { id: 98, brand: "Aprovel", acceptNames: ["aprovel", "aprovel 150", "aprovel 150mg"], requireDose: false, strength: "150mg/tab", generic: "Irbesartan", category: "心血管/ARB降血壓", imprint: "2872 / 心形標誌", features: "白色橢圓形雙凸膜衣錠，一面刻 2872 一面心形標誌", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Aprovel" },
+      { id: 99, brand: "Setron", acceptNames: ["setron", "setron 2", "setron 2mg"], requireDose: false, strength: "2mg/tab", generic: "Granisetron", category: "腸胃腫瘤/5-HT3止吐劑", imprint: "608 / NIK", features: "白色三角形膜衣錠，一面刻 608 一面刻 NIK", shape: "triangle", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Setron" },
+      { id: 100, brand: "Dilatrend 6.25mg", acceptNames: ["dilatrend 6.25", "dilatrend 6.25mg"], requireDose: true, strength: "6.25mg/tab", generic: "Carvedilol", category: "心血管/αβ阻斷劑心衰竭", imprint: "BM / F1 / 刻痕", features: "黃色圓形錠（6.25mg為黃色），有刻痕", shape: "round", color: "#F7DC6F", hasScore: true, vsNote: "區分 Dilatrend 6.25mg (黃色圓錠) v.s. Dilatrend 25mg (白色圓錠)", oldDiff: "舊版同為 Dilatrend 6.25mg" }
     ];
 
-    // ==================== 狀態管理與安全儲存 ====================
-    const STORAGE_KEY = 'bare_tablet_memory_state_v3';
+    // ==================== 狀態管理與安全儲存機制 ====================
+    const STORAGE_KEY = 'bare_tablet_memory_v3';
     let appState = {
-      mastery: {},       // { [id]: 'mastered' | 'unsure' | 'forgot' }
-      wrongIds: [],      // 錯題題號陣列
-      customImages: {}   // { [id]: dataURL }
+      mastery: {},      // { [id]: 'mastered' | 'unsure' | 'forgot' }
+      wrongIds: [],     // [id, ...]
+      customImages: {}  // { [id]: 'data:image/jpeg;base64,...' }
+    };
+
+    function saveState(skipCloud = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateHeaderStats();
+        if (!skipCloud && window.CloudSync && window.CloudSync.user) {
+          window.CloudSync.pushProgressToCloud();
+        }
+        return true;
+      } catch (err) {
+        console.error('儲存進度失敗:', err);
+        showToast('⚠️ 瀏覽器儲存空間已滿！建議先匯出進度或移除部分舊照片');
+        return false;
+      }
+    }
+
+    window.getAppStateSnapshot = function () {
+      return appState;
+    };
+
+    window.applyCloudProgress = function (cloudData) {
+      if (!cloudData) return;
+      appState.mastery = (cloudData.mastery && typeof cloudData.mastery === 'object') ? cloudData.mastery : {};
+      appState.wrongIds = Array.isArray(cloudData.wrongIds) ? cloudData.wrongIds : [];
+      saveState(true);
+      renderFlashcard();
+      renderDirectory();
+      renderWrongList();
+    };
+
+    window.applyCloudImages = function (cloudImgs) {
+      if (!cloudImgs || typeof cloudImgs !== 'object') return;
+      appState.customImages = { ...appState.customImages, ...cloudImgs };
+      saveState(true);
+      renderFlashcard();
+      renderDirectory();
+      renderWrongList();
     };
 
     function loadState() {
@@ -590,18 +989,6 @@
       } catch (err) {
         console.warn('讀取儲存進度時發生異常，已自動重置:', err);
         appState = { mastery: {}, wrongIds: [], customImages: {} };
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        updateHeaderStats();
-        return true;
-      } catch (err) {
-        console.error('儲存進度失敗:', err);
-        showToast('⚠️ 瀏覽器儲存空間已滿！建議先匯出進度或移除部分舊照片');
-        return false;
       }
     }
 
@@ -1204,6 +1591,9 @@
           if (dataUrl) {
             appState.customImages[drugId] = dataUrl;
             if (saveState()) {
+              if (window.CloudSync && window.CloudSync.user) {
+                window.CloudSync.pushSingleImageToCloud(drugId, dataUrl);
+              }
               renderFlashcard();
               renderDirectory();
               showToast(`已成功更新 #${drugId} 實物照片！`);
@@ -1419,6 +1809,9 @@ ${drugCatalogSummary}
             const croppedDataUrl = compressImageToDataURL(img, sx, sy, sw, sh, 260, 0.76);
             if (croppedDataUrl) {
               appState.customImages[targetDrug.id] = croppedDataUrl;
+              if (window.CloudSync && window.CloudSync.user) {
+                window.CloudSync.pushSingleImageToCloud(targetDrug.id, croppedDataUrl);
+              }
               totalMatchedPills++;
               fileMatchedCount++;
               if (logBox) {
@@ -1493,6 +1886,9 @@ ${drugCatalogSummary}
                 );
                 if (dataUrl) {
                   appState.customImages[targetId] = dataUrl;
+                  if (window.CloudSync && window.CloudSync.user) {
+                    window.CloudSync.pushSingleImageToCloud(targetId, dataUrl);
+                  }
                   importedCount++;
                 }
               }
@@ -1525,8 +1921,12 @@ ${drugCatalogSummary}
     }
 
     function clearAllCustomImages() {
+      const oldIds = Object.keys(appState.customImages || {});
       appState.customImages = {};
       saveState();
+      if (window.CloudSync && window.CloudSync.user && oldIds.length > 0) {
+        window.CloudSync.clearCloudImages(oldIds);
+      }
       renderFlashcard();
       renderDirectory();
       closeBackupModal();
