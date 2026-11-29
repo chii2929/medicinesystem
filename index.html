@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>裸錠辨識記憶系統｜100題考前衝刺</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -37,7 +38,6 @@
     };
   </script>
   <style>
-    /* 卡片 3D 翻轉特效與基礎防跑版樣式 */
     body {
       background-color: #F7F5F0;
       color: #2C2A29;
@@ -57,7 +57,6 @@
     .rotate-y-180 {
       transform: rotateY(180deg);
     }
-    /* 隱藏橫向捲軸但保留滑動功能 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -87,11 +86,11 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openBackupModal()" id="header-sync-badge" class="px-2.5 py-1.5 rounded-xl bg-white border border-muji-border text-[11px] font-semibold text-muji-muted hover:bg-muji-sageLight transition shadow-sm flex items-center gap-1.5" title="跨裝置雲端同步狀態">
+        <button type="button" onclick="openBackupModal()" id="header-sync-badge" class="px-2.5 py-1.5 rounded-xl bg-white border border-muji-border text-[11px] font-semibold text-muji-muted hover:bg-muji-sageLight transition shadow-sm flex items-center gap-1.5" title="跨裝置雲端同步狀態">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
           <span id="sync-label">本機模式</span>
         </button>
-        <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white border border-muji-border text-muji-text hover:bg-muji-sageLight transition shadow-sm" title="雲端同步、圖片匯入與備份">
+        <button type="button" onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white border border-muji-border text-muji-text hover:bg-muji-sageLight transition shadow-sm" title="雲端同步、圖片匯入與備份">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -113,17 +112,16 @@
 
     <!-- ==================== 分頁 1：記憶閃卡 ==================== -->
     <section id="view-flashcard" class="space-y-4">
-      <!-- 篩選與跳題列 -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-muji-border shadow-sm">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button onclick="setFlashcardFilter('all')" id="fc-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-muji-sage text-white transition">全部 (100)</button>
-          <button onclick="setFlashcardFilter('unmastered')" id="fc-filter-unmastered" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muji-muted hover:bg-muji-bg transition">待加強</button>
-          <button onclick="setFlashcardFilter('trap')" id="fc-filter-trap" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muji-muted hover:bg-muji-bg transition">易混淆 V.S.</button>
+          <button type="button" onclick="setFlashcardFilter('all')" id="fc-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-muji-sage text-white transition">全部 (100)</button>
+          <button type="button" onclick="setFlashcardFilter('unmastered')" id="fc-filter-unmastered" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muji-muted hover:bg-muji-bg transition">待加強</button>
+          <button type="button" onclick="setFlashcardFilter('trap')" id="fc-filter-trap" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muji-muted hover:bg-muji-bg transition">易混淆 V.S.</button>
         </div>
 
         <div class="flex items-center gap-1.5">
           <span class="text-xs text-muji-muted font-medium" id="fc-counter">1 / 100</span>
-          <button onclick="shuffleFlashcards()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-muji-slateLight text-muji-slate hover:opacity-80 transition" title="隨機洗牌">
+          <button type="button" onclick="shuffleFlashcards()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-muji-slateLight text-muji-slate hover:opacity-80 transition" title="隨機洗牌">
             🔀 洗牌
           </button>
         </div>
@@ -143,10 +141,8 @@
               </div>
             </div>
 
-            <!-- 擬真藥錠 SVG 或使用者匯入的實物照片 -->
             <div class="my-4 flex flex-col items-center justify-center flex-1">
               <div id="fc-visual-container" class="w-48 h-36 rounded-2xl bg-[#FAF9F6] border border-muji-border/70 flex items-center justify-center p-3 overflow-hidden shadow-inner">
-                <!-- 動態渲染 SVG 或 img -->
               </div>
               <div class="mt-4 text-center space-y-1">
                 <div class="text-xs text-muji-muted uppercase tracking-wider font-semibold">刻字 / 辨識特徵</div>
@@ -190,7 +186,6 @@
               </div>
             </div>
 
-            <!-- 實物照片檢索與單張上傳 (阻止事件冒泡避免觸發翻面) -->
             <div class="pt-3 border-t border-muji-border/60 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
               <a id="fc-google-img-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-muji-slateLight text-muji-slate text-xs font-semibold text-center hover:opacity-80 transition">
                 🔍 Google 查實物圖
@@ -207,22 +202,22 @@
 
       <!-- 熟練度標記與上下題控制列 -->
       <div class="grid grid-cols-3 gap-2.5">
-        <button onclick="rateFlashcard('forgot')" class="py-3 px-2 rounded-2xl bg-muji-roseLight text-muji-rose font-bold text-xs border border-muji-rose/20 active:scale-95 transition">
+        <button type="button" onclick="rateFlashcard('forgot')" class="py-3 px-2 rounded-2xl bg-muji-roseLight text-muji-rose font-bold text-xs border border-muji-rose/20 active:scale-95 transition">
           😵 忘記了
         </button>
-        <button onclick="rateFlashcard('unsure')" class="py-3 px-2 rounded-2xl bg-muji-amberLight text-muji-amber font-bold text-xs border border-muji-amber/20 active:scale-95 transition">
+        <button type="button" onclick="rateFlashcard('unsure')" class="py-3 px-2 rounded-2xl bg-muji-amberLight text-muji-amber font-bold text-xs border border-muji-amber/20 active:scale-95 transition">
           🤔 猶豫一下
         </button>
-        <button onclick="rateFlashcard('mastered')" class="py-3 px-2 rounded-2xl bg-muji-sageLight text-muji-sage font-bold text-xs border border-muji-sage/20 active:scale-95 transition">
+        <button type="button" onclick="rateFlashcard('mastered')" class="py-3 px-2 rounded-2xl bg-muji-sageLight text-muji-sage font-bold text-xs border border-muji-sage/20 active:scale-95 transition">
           😎 秒答精熟
         </button>
       </div>
 
       <div class="flex items-center justify-between gap-3 pt-1">
-        <button onclick="prevFlashcard()" class="flex-1 py-2.5 rounded-xl bg-white border border-muji-border text-xs font-semibold text-muji-text hover:bg-muji-bg transition">
+        <button type="button" onclick="prevFlashcard()" class="flex-1 py-2.5 rounded-xl bg-white border border-muji-border text-xs font-semibold text-muji-text hover:bg-muji-bg transition">
           ← 上一題
         </button>
-        <button onclick="nextFlashcard()" class="flex-1 py-2.5 rounded-xl bg-white border border-muji-border text-xs font-semibold text-muji-text hover:bg-muji-bg transition">
+        <button type="button" onclick="nextFlashcard()" class="flex-1 py-2.5 rounded-xl bg-white border border-muji-border text-xs font-semibold text-muji-text hover:bg-muji-bg transition">
           下一題 →
         </button>
       </div>
@@ -230,7 +225,6 @@
 
     <!-- ==================== 分頁 2：手寫模擬測驗 ==================== -->
     <section id="view-quiz" class="hidden space-y-4">
-      <!-- 測驗設定面板 -->
       <div id="quiz-setup" class="bg-white rounded-3xl border border-muji-border p-6 shadow-sm space-y-5">
         <div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-muji-sageLight text-muji-sage">考前手寫盲測</span>
@@ -241,22 +235,22 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button onclick="startQuiz('random20')" class="p-4 rounded-2xl border border-muji-border bg-[#FAF9F6] hover:border-muji-sage text-left transition group">
+          <button type="button" onclick="startQuiz('random20')" class="p-4 rounded-2xl border border-muji-border bg-[#FAF9F6] hover:border-muji-sage text-left transition group">
             <div class="text-sm font-bold text-muji-text group-hover:text-muji-sage">⚡ 隨堂 20 題快測</div>
             <div class="text-xs text-muji-muted mt-1">隨機抽取 20 題模擬日常小考</div>
           </button>
 
-          <button onclick="startQuiz('trap')" class="p-4 rounded-2xl border border-muji-amber/40 bg-muji-amberLight/50 hover:border-muji-amber text-left transition">
+          <button type="button" onclick="startQuiz('trap')" class="p-4 rounded-2xl border border-muji-amber/40 bg-muji-amberLight/50 hover:border-muji-amber text-left transition">
             <div class="text-sm font-bold text-muji-amber">⚠️ 同成分多規格陷阱特訓</div>
             <div class="text-xs text-muji-muted mt-1">專攻 Sevikar HCT、Harnalidge OCAS 等易混淆規格</div>
           </button>
 
-          <button onclick="startQuiz('wrong')" class="p-4 rounded-2xl border border-muji-rose/30 bg-muji-roseLight/40 hover:border-muji-rose text-left transition">
+          <button type="button" onclick="startQuiz('wrong')" class="p-4 rounded-2xl border border-muji-rose/30 bg-muji-roseLight/40 hover:border-muji-rose text-left transition">
             <div class="text-sm font-bold text-muji-rose">📕 錯題本集中複習</div>
             <div class="text-xs text-muji-muted mt-1">針對先前答錯的題目重新盲測</div>
           </button>
 
-          <button onclick="startQuiz('all')" class="p-4 rounded-2xl border border-muji-border bg-[#FAF9F6] hover:border-muji-slate text-left transition">
+          <button type="button" onclick="startQuiz('all')" class="p-4 rounded-2xl border border-muji-border bg-[#FAF9F6] hover:border-muji-slate text-left transition">
             <div class="text-sm font-bold text-muji-slate">🏆 全真 100 題大挑戰</div>
             <div class="text-xs text-muji-muted mt-1">完整 100 題總驗收</div>
           </button>
@@ -267,10 +261,9 @@
       <div id="quiz-active" class="hidden bg-white rounded-3xl border border-muji-border p-6 shadow-sm space-y-5">
         <div class="flex items-center justify-between">
           <span id="quiz-progress-text" class="text-xs font-bold text-muji-slate bg-muji-slateLight px-3 py-1 rounded-full">第 1 / 20 題</span>
-          <button onclick="quitQuiz()" class="text-xs text-muji-muted hover:text-muji-rose font-medium">結束測驗</button>
+          <button type="button" onclick="quitQuiz()" class="text-xs text-muji-muted hover:text-muji-rose font-medium">結束測驗</button>
         </div>
 
-        <!-- 題目視覺與線索區 -->
         <div class="flex flex-col items-center text-center space-y-3 py-2">
           <div id="quiz-visual-container" class="w-48 h-36 rounded-2xl bg-[#FAF9F6] border border-muji-border flex items-center justify-center p-3 overflow-hidden">
           </div>
@@ -281,12 +274,10 @@
           </div>
         </div>
 
-        <!-- 需標明劑量提示徽章 -->
         <div id="quiz-dose-warning" class="hidden p-3 rounded-xl bg-muji-amberLight border border-muji-amber/30 text-xs text-muji-amber font-semibold text-center">
           ⚠️ 注意：此藥品有同成分不同劑量/劑型，請一併寫出規格（例如：400mg、CR、HCT、Duo）！
         </div>
 
-        <!-- 手寫輸入框 -->
         <div class="space-y-3">
           <input
             type="text"
@@ -299,16 +290,15 @@
             class="w-full px-4 py-3.5 rounded-2xl border-2 border-muji-border focus:border-muji-sage focus:outline-none text-center text-base font-bold text-muji-text bg-[#FAF9F6]"
           />
 
-          <button id="quiz-submit-btn" onclick="submitHandwritingAnswer()" class="w-full py-3.5 rounded-2xl bg-muji-sage text-white font-bold text-sm shadow-sm hover:opacity-90 active:scale-[0.99] transition">
+          <button type="button" id="quiz-submit-btn" onclick="submitHandwritingAnswer()" class="w-full py-3.5 rounded-2xl bg-muji-sage text-white font-bold text-sm shadow-sm hover:opacity-90 active:scale-[0.99] transition">
             送出答案
           </button>
 
-          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden w-full py-3.5 rounded-2xl bg-muji-slate text-white font-bold text-sm shadow-sm hover:opacity-90 active:scale-[0.99] transition">
+          <button type="button" id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden w-full py-3.5 rounded-2xl bg-muji-slate text-white font-bold text-sm shadow-sm hover:opacity-90 active:scale-[0.99] transition">
             下一題 →
           </button>
         </div>
 
-        <!-- 判題回饋區 -->
         <div id="quiz-feedback" class="hidden"></div>
       </div>
 
@@ -323,7 +313,7 @@
             本次得分：<span id="quiz-final-score" class="text-xl font-bold text-muji-sage">0</span> / <span id="quiz-final-total">20</span>
           </p>
         </div>
-        <button onclick="quitQuiz()" class="w-full py-3 rounded-2xl bg-muji-sage text-white font-bold text-sm">
+        <button type="button" onclick="quitQuiz()" class="w-full py-3 rounded-2xl bg-muji-sage text-white font-bold text-sm">
           返回測驗選單
         </button>
       </div>
@@ -345,14 +335,11 @@
           </svg>
         </div>
 
-        <!-- 藥理分類快速篩選膠囊 -->
         <div id="dir-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <!-- 動態產生分類按鈕 -->
         </div>
       </div>
 
       <div id="dir-list-container" class="space-y-2.5">
-        <!-- 動態渲染 100 題圖鑑卡片 -->
       </div>
     </section>
 
@@ -363,13 +350,12 @@
           <h2 class="text-base font-bold text-muji-text">專屬錯題本</h2>
           <p class="text-xs text-muji-muted mt-0.5">測驗答錯或閃卡標記「忘記」會自動收錄於此</p>
         </div>
-        <button onclick="startQuizFromWrongTab()" class="px-4 py-2 rounded-xl bg-muji-rose text-white text-xs font-bold shadow-sm hover:opacity-90 transition">
+        <button type="button" onclick="startQuizFromWrongTab()" class="px-4 py-2 rounded-xl bg-muji-rose text-white text-xs font-bold shadow-sm hover:opacity-90 transition">
           開始重測
         </button>
       </div>
 
       <div id="wrong-list-container" class="space-y-2.5">
-        <!-- 動態渲染錯題清單 -->
       </div>
     </section>
 
@@ -378,19 +364,19 @@
   <!-- ==================== 底部固定導航列 ==================== -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-muji-border px-2 py-2">
     <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1">
-      <button onclick="switchTab('flashcard')" id="nav-flashcard" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-sage bg-muji-sageLight/70 font-bold transition">
+      <button type="button" onclick="switchTab('flashcard')" id="nav-flashcard" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-sage bg-muji-sageLight/70 font-bold transition">
         <span class="text-base">🗂️</span>
         <span class="text-[11px] mt-0.5">記憶閃卡</span>
       </button>
-      <button onclick="switchTab('quiz')" id="nav-quiz" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
+      <button type="button" onclick="switchTab('quiz')" id="nav-quiz" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
         <span class="text-base">✍️</span>
         <span class="text-[11px] mt-0.5">手寫測驗</span>
       </button>
-      <button onclick="switchTab('directory')" id="nav-directory" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
+      <button type="button" onclick="switchTab('directory')" id="nav-directory" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
         <span class="text-base">🔍</span>
         <span class="text-[11px] mt-0.5">辨識圖鑑</span>
       </button>
-      <button onclick="switchTab('wrong')" id="nav-wrong" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
+      <button type="button" onclick="switchTab('wrong')" id="nav-wrong" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
         <span class="text-base">📕</span>
         <span class="text-[11px] mt-0.5">錯題本</span>
       </button>
@@ -402,7 +388,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-muji-border shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-muji-text">跨裝置同步與圖片管理</h3>
-        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-muji-muted hover:bg-muji-bg">✕</button>
+        <button type="button" onclick="closeBackupModal()" class="p-1.5 rounded-lg text-muji-muted hover:bg-muji-bg">✕</button>
       </div>
 
       <!-- 0. 跨裝置登入與雲端即時同步 -->
@@ -458,29 +444,41 @@
         </label>
       </div>
 
-      <!-- 2. 多張獨立照片批次自動配對 -->
+      <!-- 2. 免連線離線 OCR / AI 智慧辨識與自動裁切匯入 -->
       <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-muji-border space-y-2.5">
-        <div class="text-xs font-bold text-muji-text">🤖 AI 智慧辨識與自動裁切匯入 (單張多錠 / 批次皆可)</div>
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-muji-text">🔎 離線 OCR 文字辨識與自動裁切</div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muji-sageLight text-muji-sage">免 API Key</span>
+        </div>
         <p class="text-[11px] text-muji-muted leading-relaxed">
-          無論是<strong class="text-muji-text">單張大圖包含多種裸錠與藥名</strong>，或是一次全選多張照片，AI 都會自動框出每顆裸錠、辨識藥名並精準裁切更新至對應題號！
+          <strong class="text-muji-text">無需連線 AI 或填寫金鑰</strong>！直接上傳印有英文藥名的單張照片或包含多種裸錠的大圖，瀏覽器會在純本機讀取文字座標並裁切配對至對應題號！
         </p>
         <label id="ai-batch-label" class="block w-full py-2.5 rounded-xl bg-muji-slate text-white text-xs font-bold text-center cursor-pointer hover:opacity-90 transition">
-          選擇圖片 AI 自動框選裁切並配對
-          <input type="file" id="ai-batch-input" accept="image/*" multiple class="hidden" onchange="handleAIBatchImageUpload(event)" />
+          選擇圖片離線辨識文字並自動配對
+          <input type="file" id="ai-batch-input" accept="image/*" multiple class="hidden" onchange="handleOfflineOCRBatchUpload(event)" />
         </label>
+        <details class="pt-1">
+          <summary class="text-[11px] text-muji-muted cursor-pointer hover:text-muji-text">進階：選填 Gemini API Key 啟用雲端 AI 輔助</summary>
+          <div class="flex gap-1.5 mt-2">
+            <input type="password" id="gemini-apikey-input" placeholder="選填 AIza... (不填預設使用離線 OCR)" class="flex-1 px-3 py-1.5 rounded-xl border border-muji-border bg-white text-[11px] font-mono focus:outline-none focus:border-muji-slate" />
+            <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-xl bg-muji-bg border border-muji-border text-muji-text text-[11px] font-bold hover:bg-muji-border/40 shrink-0">
+              儲存
+            </button>
+          </div>
+        </details>
         <div id="ai-batch-status" class="hidden p-2.5 rounded-xl bg-white border border-muji-border text-[11px] text-muji-text space-y-1">
           <div id="ai-batch-progress-text" class="font-bold text-muji-sage">準備辨識中...</div>
-          <div id="ai-batch-log" class="text-muji-muted max-h-28 overflow-y-auto leading-relaxed"></div>
+          <div id="ai-batch-log" class="text-muji-muted max-h-32 overflow-y-auto leading-relaxed"></div>
         </div>
       </div>
 
       <!-- 3. 進度備份與重置 -->
       <div class="pt-2 border-t border-muji-border space-y-2">
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportProgressJSON()" class="py-2.5 rounded-xl bg-muji-slateLight text-muji-slate text-xs font-bold">
+          <button type="button" onclick="exportProgressJSON()" class="py-2.5 rounded-xl bg-muji-slateLight text-muji-slate text-xs font-bold">
             匯出學習進度
           </button>
-          <button onclick="clearAllCustomImages()" class="py-2.5 rounded-xl bg-muji-roseLight text-muji-rose text-xs font-bold">
+          <button type="button" onclick="clearAllCustomImages()" class="py-2.5 rounded-xl bg-muji-roseLight text-muji-rose text-xs font-bold">
             清除已匯入照片
           </button>
         </div>
@@ -488,7 +486,7 @@
     </div>
   </div>
 
-  <!-- ==================== 輕量級提示訊息框 (取代 alert) ==================== -->
+  <!-- ==================== 輕量級提示訊息框 ==================== -->
   <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
     <div id="toast-text" class="px-4 py-2.5 rounded-full bg-muji-text text-white text-xs font-semibold shadow-lg whitespace-nowrap">
       提示訊息
@@ -513,27 +511,15 @@
       off
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-   // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBZymcNouSpgH1TqUDrMRJwF3gWf8S0sRg",
-  authDomain: "medicinesystem-53eb5.firebaseapp.com",
-  projectId: "medicinesystem-53eb5",
-  storageBucket: "medicinesystem-53eb5.firebasestorage.app",
-  messagingSenderId: "193081010033",
-  appId: "1:193081010033:web:88a62d385b9220e366f8d0",
-  measurementId: "G-53T2ZGJC1F"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBZymcNouSpgH1TqUDrMRJwF3gWf8S0sRg",
+      authDomain: "medicinesystem-53eb5.firebaseapp.com",
+      databaseURL: "https://medicinesystem-53eb5-default-rtdb.firebaseio.com",
+      projectId: "medicinesystem-53eb5",
+      storageBucket: "medicinesystem-53eb5.firebasestorage.app",
+      messagingSenderId: "193081010033",
+      appId: "1:193081010033:web:88a62d385b9220e366f8d0"
+    };
 
     window.CloudSync = {
       app: null,
@@ -723,7 +709,7 @@ const analytics = getAnalytics(app);
         }
       },
 
-      async clearCloudImages(drugIds) {
+      async clearCloudImages() {
         if (!this.rtdb || !this.user || !this.syncRoomId) return;
         const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
         try {
@@ -762,9 +748,9 @@ const analytics = getAnalytics(app);
       }
 
       if (!window.CloudSync || !window.CloudSync.rtdb) {
-        const msg = '尚未在程式碼的 FIREBASE_CONFIG 填入完整金鑰（需包含 apiKey 與 databaseURL）！';
+        const msg = 'Firebase 連線模組尚未就緒，請重新整理頁面後再試！';
         if (window.CloudSync) window.CloudSync.showSyncError(msg);
-        window.showToast('尚未填入 Firebase 金鑰，請看設定視窗提示');
+        window.showToast(msg);
         return;
       }
 
@@ -777,7 +763,6 @@ const analytics = getAnalytics(app);
         localStorage.setItem('bare_tablet_sync_room', code);
         window.CloudSync.syncRoomId = code;
 
-        // 確保匿名登入已完成再開啟資料庫同步
         const user = await window.CloudSync.ensureAnonymousAuth();
         if (!user) return;
 
@@ -812,7 +797,7 @@ const analytics = getAnalytics(app);
   </script>
 
   <script>
-    // ==================== 完整 100 題裸錠資料庫 (含學名、藥理分類、特殊形狀與易混淆規則) ====================
+    // ==================== 完整 100 題裸錠資料庫 ====================
     const DRUG_DATABASE = [
       { id: 1, brand: "Bensau", acceptNames: ["bensau"], requireDose: false, strength: "100mg/cap", generic: "Benzonatate", category: "呼吸系統/鎮咳", imprint: "無刻字軟膠囊", features: "淡黃色透明橢圓形軟膠囊", shape: "capsule", color: "#F7DC6F", color2: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Bensau" },
       { id: 2, brand: "Behyd", acceptNames: ["behyd"], requireDose: false, strength: "4mg/tab", generic: "Benzylhydrochlorothiazide", category: "心血管/利尿降壓", imprint: "TKP / 120", features: "白色圓形錠，一面刻 TKP 另一面刻 120", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Behyd" },
@@ -919,9 +904,9 @@ const analytics = getAnalytics(app);
     // ==================== 狀態管理與安全儲存機制 ====================
     const STORAGE_KEY = 'bare_tablet_memory_v3';
     let appState = {
-      mastery: {},      // { [id]: 'mastered' | 'unsure' | 'forgot' }
-      wrongIds: [],     // [id, ...]
-      customImages: {}  // { [id]: 'data:image/jpeg;base64,...' }
+      mastery: {},
+      wrongIds: [],
+      customImages: {}
     };
 
     function saveState(skipCloud = false) {
@@ -982,9 +967,8 @@ const analytics = getAnalytics(app);
     // ==================== 擬真藥錠 SVG 繪製引擎 ====================
     function getPillVisualHTML(drug, sizeClass = 'w-40 h-28') {
       if (!drug) return '';
-      // 若使用者已匯入實物照片，優先顯示實物照片
       if (appState.customImages && appState.customImages[drug.id]) {
-        return `<img src="${appState.customImages[drug.id]}" alt="${drug.brand}" class="w-full h-full object-contain rounded-xl" />`;
+        return `<img src="${appState.customImages[drug.id]}" alt="${escapeHTML(drug.brand)}" class="w-full h-full object-contain rounded-xl" />`;
       }
 
       const fill = drug.color || '#FFFFFF';
@@ -1068,7 +1052,6 @@ const analytics = getAnalytics(app);
         `;
       }
 
-      // 預設圓形藥錠
       const scoreWidth = drug.deepScore ? 3.5 : 1.8;
       const textColor = (fill === '#E74C3C' || fill === '#922B21' || fill === '#A04000' || fill === '#CD6155') ? '#FFFFFF' : '#334155';
       return `
@@ -1459,7 +1442,7 @@ const analytics = getAnalytics(app);
         const cls = active
           ? 'px-3 py-1 rounded-full text-xs font-bold bg-muji-sage text-white whitespace-nowrap transition'
           : 'px-3 py-1 rounded-full text-xs font-medium bg-[#FAF9F6] text-muji-muted border border-muji-border whitespace-nowrap hover:bg-muji-bg transition';
-        return `<button onclick="selectDirectoryCategory('${sys}')" class="${cls}">${sys}</button>`;
+        return `<button type="button" onclick="selectDirectoryCategory('${sys}')" class="${cls}">${sys}</button>`;
       }).join('');
     }
 
@@ -1493,23 +1476,33 @@ const analytics = getAnalytics(app);
         return;
       }
 
-      container.innerHTML = filtered.map(drug => `
-        <div onclick="jumpToFlashcard(${drug.id})" class="bg-white p-3.5 rounded-2xl border border-muji-border shadow-xs flex items-center gap-3.5 cursor-pointer hover:border-muji-sage transition">
-          <div class="w-16 h-14 rounded-xl bg-[#FAF9F6] border border-muji-border/70 flex items-center justify-center p-1 shrink-0 overflow-hidden">
-            ${getPillVisualHTML(drug, 'w-14 h-10')}
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-bold text-muji-muted">#${String(drug.id).padStart(2, '0')}</span>
-              <span class="text-sm font-bold text-muji-text truncate">${escapeHTML(drug.brand)}</span>
-              <span class="text-[11px] font-semibold text-muji-muted">(${escapeHTML(drug.strength)})</span>
+      container.innerHTML = filtered.map(drug => {
+        const hasCustomImg = Boolean(appState.customImages && appState.customImages[drug.id]);
+        return `
+          <div onclick="jumpToFlashcard(${drug.id})" class="bg-white p-3.5 rounded-2xl border border-muji-border shadow-xs flex items-center gap-3 cursor-pointer hover:border-muji-sage transition">
+            <div class="w-16 h-14 rounded-xl bg-[#FAF9F6] border border-muji-border/70 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+              ${getPillVisualHTML(drug, 'w-14 h-10')}
             </div>
-            <div class="text-[11px] text-muji-sage font-medium truncate mt-0.5">${escapeHTML(drug.generic)} · ${escapeHTML(drug.category)}</div>
-            <div class="text-[11px] text-muji-muted truncate mt-0.5">刻字：<span class="font-semibold text-muji-text">${escapeHTML(drug.imprint)}</span></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold text-muji-muted">#${String(drug.id).padStart(2, '0')}</span>
+                <span class="text-sm font-bold text-muji-text truncate">${escapeHTML(drug.brand)}</span>
+                <span class="text-[11px] font-semibold text-muji-muted">(${escapeHTML(drug.strength)})</span>
+                ${drug.vsNote ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-muji-amberLight text-muji-amber">V.S.</span>` : ''}
+              </div>
+              <div class="text-[11px] text-muji-sage font-medium truncate mt-0.5">${escapeHTML(drug.generic)} · ${escapeHTML(drug.category)}</div>
+              <div class="text-[11px] text-muji-muted truncate mt-0.5">刻字：<span class="font-semibold text-muji-text">${escapeHTML(drug.imprint)}</span></div>
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <label class="px-2.5 py-1.5 rounded-xl bg-muji-bg border border-muji-border text-muji-text text-[11px] font-semibold cursor-pointer hover:bg-muji-sageLight hover:text-muji-sage transition">
+                📷 ${hasCustomImg ? '更換圖片' : '新增圖片'}
+                <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, ${drug.id})" />
+              </label>
+              ${hasCustomImg ? `<button type="button" onclick="removeSingleCustomImage(${drug.id})" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold text-muji-rose hover:bg-muji-roseLight transition">✕ 移除照片</button>` : ''}
+            </div>
           </div>
-          ${drug.vsNote ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-muji-amberLight text-muji-amber shrink-0">V.S.</span>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderWrongList() {
@@ -1534,7 +1527,7 @@ const analytics = getAnalytics(app);
               <div class="text-[11px] text-muji-muted truncate">刻字：${escapeHTML(drug.imprint)}</div>
             </div>
           </div>
-          <button onclick="removeWrongId(${drug.id})" class="px-2.5 py-1.5 rounded-lg bg-muji-bg text-[11px] font-semibold text-muji-muted hover:text-muji-sage shrink-0">
+          <button type="button" onclick="removeWrongId(${drug.id})" class="px-2.5 py-1.5 rounded-lg bg-muji-bg text-[11px] font-semibold text-muji-muted hover:text-muji-sage shrink-0">
             移除
           </button>
         </div>
@@ -1548,7 +1541,7 @@ const analytics = getAnalytics(app);
       showToast('已從錯題本移除');
     }
 
-    // ==================== 圖片壓縮、九宮格裁切與備份工具 ====================
+    // ==================== 圖片壓縮、單張上傳與九宮格裁切 ====================
     function compressImageToDataURL(img, sx, sy, sw, sh, targetWidth = 260, quality = 0.72) {
       const canvas = document.createElement('canvas');
       const safeW = Math.max(1, sw);
@@ -1583,6 +1576,7 @@ const analytics = getAnalytics(app);
               }
               renderFlashcard();
               renderDirectory();
+              renderWrongList();
               showToast(`已成功更新 #${drugId} 實物照片！`);
             }
           }
@@ -1593,134 +1587,219 @@ const analytics = getAnalytics(app);
       reader.readAsDataURL(file);
     }
 
-    function handleBatchImageUpload(event) {
-      const input = event.target;
-      const files = input && input.files ? Array.from(input.files) : [];
-      if (files.length === 0) return;
-
-      let processed = 0;
-      let matched = 0;
-
-      files.forEach(file => {
-        const baseName = file.name.replace(/\.[^/.]+$/, '').toLowerCase().trim();
-        let targetDrug = null;
-
-        const numMatch = baseName.match(/(?:^|[^0-9])(100|[1-9][0-9]|[1-9])(?:[^0-9]|$)/);
-        if (numMatch) {
-          const id = parseInt(numMatch[1], 10);
-          targetDrug = DRUG_DATABASE.find(d => d.id === id) || null;
-        }
-
-        if (!targetDrug) {
-          targetDrug = DRUG_DATABASE.find(d => {
-            const cleanBrand = d.brand.toLowerCase().replace(/[^a-z0-9]/g, '');
-            const cleanFile = baseName.replace(/[^a-z0-9]/g, '');
-            return cleanBrand.length >= 3 && cleanFile.includes(cleanBrand);
-          }) || null;
-        }
-
-        if (!targetDrug) {
-          processed++;
-          if (processed === files.length) {
-            input.value = '';
-            finalizeBatchUpload(matched, files.length);
-          }
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const dataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, 260, 0.72);
-            if (dataUrl) {
-              appState.customImages[targetDrug.id] = dataUrl;
-              matched++;
-            }
-            processed++;
-            if (processed === files.length) {
-              input.value = '';
-              finalizeBatchUpload(matched, files.length);
-            }
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function finalizeBatchUpload(matched, total) {
+    function removeSingleCustomImage(drugId) {
+      if (!appState.customImages || !appState.customImages[drugId]) return;
+      delete appState.customImages[drugId];
       saveState();
+      if (window.CloudSync && window.CloudSync.user && window.CloudSync.syncRoomId) {
+        window.CloudSync.pushAllToCloud();
+      }
       renderFlashcard();
       renderDirectory();
-      closeBackupModal();
-      showToast(`已成功自動配對並匯入 ${matched} / ${total} 張照片！`);
+      renderWrongList();
+      showToast(`已移除 #${drugId} 的自訂照片`);
     }
 
-    // ==================== AI 視覺讀圖批次自動辨識配對 ====================
-    async function detectAndCropDrugsFromImage(base64NoPrefix, mimeType) {
-      const drugCatalogSummary = DRUG_DATABASE.map(d => `${d.id}: ${d.brand} (${d.strength})`).join('\n');
-      const prompt = `你是一個專業的台灣醫院藥劑部裸錠視覺辨識與物件偵測專家。
-這張圖片可能包含「一顆」或「多顆不同種類的裸錠/膠囊」（例如多格藥品圖鑑截圖、講義拼圖或含藥名標籤的多錠實拍圖）。
-請找出圖片中**所有獨立的藥錠/膠囊區域**，辨識其對應的商品藥名與劑量，並精準回傳該藥錠（只包含藥錠本體區域，盡量避開旁邊文字標籤以免遮擋）的正規化邊界框座標 [ymin, xmin, ymax, xmax]（數值範圍 0 到 1000）。
-
-請對照以下 100 題藥品清單找出最吻合的題號（1~100）：
-${drugCatalogSummary}
-
-請務必只回傳純 JSON 物件，格式如下：
-{
-  "items": [
-    {
-      "id": 題號數字(1~100，若清單無此藥則填null),
-      "detectedName": "圖片上看到的藥名",
-      "box_2d": [ymin, xmin, ymax, xmax]
+    function saveGeminiApiKey() {
+      const input = document.getElementById('gemini-apikey-input');
+      const val = (input?.value || '').trim();
+      try {
+        localStorage.setItem('bare_tablet_gemini_key', val);
+        showToast(val ? '已儲存 Gemini API Key！' : '已清除自訂 API Key');
+      } catch (e) {}
     }
-  ]
-}
-不要輸出任何 Markdown 標記或多餘說明文字。`;
 
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: prompt },
-              {
-                inlineData: {
-                  mimeType: mimeType || "image/jpeg",
-                  data: base64NoPrefix
-                }
-              }
-            ]
+    function getGeminiApiKey() {
+      try {
+        return (localStorage.getItem('bare_tablet_gemini_key') || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    // ==================== 離線 OCR 文字辨識與自動裁切配對引擎 ====================
+    function matchTextToDrug(rawText) {
+      if (!rawText) return null;
+      const clean = rawText.toLowerCase().replace(/[^a-z0-9.\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (clean.length < 3) return null;
+
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const drug of DRUG_DATABASE) {
+        const candidates = [drug.brand, ...(drug.acceptNames || [])];
+        for (const cand of candidates) {
+          const normCand = cand.toLowerCase().replace(/[^a-z0-9.\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+          if (normCand.length < 3) continue;
+          if (clean.includes(normCand) && normCand.length > bestScore) {
+            bestScore = normCand.length;
+            bestMatch = drug;
           }
-        ],
-        generationConfig: {
-          responseMimeType: "application/json"
-        }
-      };
-
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const result = await response.json();
-          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{"items":[]}';
-          const cleaned = rawText.replace(/```json|```/gi, '').trim();
-          const parsed = JSON.parse(cleaned);
-          return Array.isArray(parsed.items) ? parsed.items : [];
-        } catch (err) {
-          if (attempt === delays.length) return [];
-          await new Promise(res => setTimeout(res, delays[attempt]));
         }
       }
-      return [];
+      return bestMatch;
+    }
+
+    async function runOfflineOCRAndCrop(img, logBox) {
+      if (typeof Tesseract === 'undefined') {
+        if (logBox) logBox.innerHTML += `<div class="text-muji-rose">⚠️ 離線 OCR 模組尚未載入完成，請稍候重試</div>`;
+        return 0;
+      }
+
+      const maxScanW = Math.min(1600, Math.max(800, img.width));
+      const scale = maxScanW / img.width;
+      const canvas = document.createElement('canvas');
+      canvas.width = maxScanW;
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const worker = await Tesseract.createWorker('eng');
+      const { data } = await worker.recognize(canvas);
+      await worker.terminate();
+
+      const lines = Array.isArray(data.lines) ? data.lines : [];
+      const detectedEntries = [];
+      const usedDrugIds = new Set();
+
+      for (const line of lines) {
+        const lineText = (line.text || '').trim();
+        const matchedDrug = matchTextToDrug(lineText);
+        if (matchedDrug && !usedDrugIds.has(matchedDrug.id) && line.bbox) {
+          usedDrugIds.add(matchedDrug.id);
+          detectedEntries.push({
+            drug: matchedDrug,
+            bbox: {
+              x0: line.bbox.x0 / scale,
+              y0: line.bbox.y0 / scale,
+              x1: line.bbox.x1 / scale,
+              y1: line.bbox.y1 / scale
+            }
+          });
+        }
+      }
+
+      if (detectedEntries.length === 0) {
+        const fullMatch = matchTextToDrug(data.text || '');
+        if (fullMatch) {
+          const dataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, 280, 0.76);
+          if (dataUrl) {
+            appState.customImages[fullMatch.id] = dataUrl;
+            if (window.CloudSync && window.CloudSync.user) {
+              window.CloudSync.pushSingleImageToCloud(fullMatch.id, dataUrl);
+            }
+            if (logBox) {
+              logBox.innerHTML += `<div class="text-muji-sage font-medium">✓ 離線辨識配對 → #${fullMatch.id} ${escapeHTML(fullMatch.brand)}</div>`;
+              logBox.scrollTop = logBox.scrollHeight;
+            }
+            return 1;
+          }
+        }
+        return 0;
+      }
+
+      if (detectedEntries.length === 1) {
+        const single = detectedEntries[0].drug;
+        const dataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, 280, 0.76);
+        if (dataUrl) {
+          appState.customImages[single.id] = dataUrl;
+          if (window.CloudSync && window.CloudSync.user) {
+            window.CloudSync.pushSingleImageToCloud(single.id, dataUrl);
+          }
+          if (logBox) {
+            logBox.innerHTML += `<div class="text-muji-sage font-medium">✓ 離線辨識配對 → #${single.id} ${escapeHTML(single.brand)}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+          }
+          return 1;
+        }
+        return 0;
+      }
+
+      let count = 0;
+      for (let i = 0; i < detectedEntries.length; i++) {
+        const curr = detectedEntries[i];
+        const cx = (curr.bbox.x0 + curr.bbox.x1) / 2;
+        const cy = (curr.bbox.y0 + curr.bbox.y1) / 2;
+
+        let leftBound = 0;
+        let rightBound = img.width;
+        let topBound = 0;
+        let bottomBound = Math.min(img.height, curr.bbox.y1 + 12);
+
+        for (let j = 0; j < detectedEntries.length; j++) {
+          if (i === j) continue;
+          const other = detectedEntries[j];
+          const ox = (other.bbox.x0 + other.bbox.x1) / 2;
+          const oy = (other.bbox.y0 + other.bbox.y1) / 2;
+          const dx = Math.abs(ox - cx);
+          const dy = Math.abs(oy - cy);
+
+          if (dy < img.height * 0.15) {
+            if (ox < cx) leftBound = Math.max(leftBound, (ox + cx) / 2);
+            if (ox > cx) rightBound = Math.min(rightBound, (ox + cx) / 2);
+          }
+          if (dx < img.width * 0.2) {
+            if (oy < cy) topBound = Math.max(topBound, other.bbox.y1 + 6);
+            if (oy > cy) bottomBound = Math.min(bottomBound, other.bbox.y0 - 6);
+          }
+        }
+
+        const cropW = Math.max(40, rightBound - leftBound);
+        const cropH = Math.max(40, bottomBound - topBound);
+        const dataUrl = compressImageToDataURL(img, leftBound, topBound, cropW, cropH, 260, 0.76);
+        if (dataUrl) {
+          appState.customImages[curr.drug.id] = dataUrl;
+          if (window.CloudSync && window.CloudSync.user) {
+            window.CloudSync.pushSingleImageToCloud(curr.drug.id, dataUrl);
+          }
+          count++;
+          if (logBox) {
+            logBox.innerHTML += `<div class="text-muji-sage font-medium">✂️ 離線定位裁切 → #${curr.drug.id} ${escapeHTML(curr.drug.brand)}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+          }
+        }
+      }
+      return count;
+    }
+
+    async function detectAndCropDrugsFromImage(base64NoPrefix, mimeType) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return { items: [], error: 'NO_API_KEY' };
+
+      const drugCatalogSummary = DRUG_DATABASE.map(d => `${d.id}: ${d.brand} (${d.strength})`).join('\n');
+      const prompt = `請找出圖片中所有獨立的藥錠/膠囊區域，辨識其對應的商品藥名與劑量，並回傳邊界框座標 [ymin, xmin, ymax, xmax]（0~1000），對照清單回傳純 JSON {"items":[{"id":題號,"box_2d":[ymin,xmin,ymax,xmax]}]}：\n${drugCatalogSummary}`;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: mimeType || "image/jpeg", data: base64NoPrefix } }
+          ]
+        }],
+        generationConfig: { responseMimeType: "application/json" }
+      };
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+          const errJson = await response.json().catch(() => ({}));
+          return { items: [], error: errJson?.error?.message || `HTTP ${response.status}` };
+        }
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{"items":[]}';
+        const parsed = JSON.parse(rawText.replace(/```json|```/gi, '').trim());
+        return { items: Array.isArray(parsed.items) ? parsed.items : [], error: null };
+      } catch (err) {
+        return { items: [], error: err.message || '連線異常' };
+      }
     }
 
     function readFileAsImage(file) {
@@ -1737,7 +1816,7 @@ ${drugCatalogSummary}
       });
     }
 
-    async function handleAIBatchImageUpload(event) {
+    async function handleOfflineOCRBatchUpload(event) {
       const input = event.target;
       const files = input && input.files ? Array.from(input.files) : [];
       if (files.length === 0) return;
@@ -1751,65 +1830,66 @@ ${drugCatalogSummary}
       if (logBox) logBox.innerHTML = '';
       if (labelBtn) labelBtn.classList.add('opacity-50', 'pointer-events-none');
 
+      const customAiKey = getGeminiApiKey();
       let totalMatchedPills = 0;
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         if (progressText) {
-          progressText.textContent = `正在 AI 掃描並定位第 ${i + 1} / ${files.length} 張大圖...`;
+          progressText.textContent = customAiKey
+            ? `正在雲端 AI 掃描第 ${i + 1} / ${files.length} 張...`
+            : `正在離線 OCR 讀取第 ${i + 1} / ${files.length} 張圖片文字...`;
         }
 
         try {
           const img = await readFileAsImage(file);
-          // 給 AI 較高解析度 (最高 1200px 寬) 以便精準辨識多錠大圖上的小字與座標框
-          const scanMaxW = Math.min(1200, img.width);
-          const scanDataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, scanMaxW, 0.85);
-          const base64Body = scanDataUrl.split(',')[1];
-
-          const detectedItems = await detectAndCropDrugsFromImage(base64Body, 'image/jpeg');
           let fileMatchedCount = 0;
 
-          for (const item of detectedItems) {
-            const targetId = item && item.id ? parseInt(item.id, 10) : null;
-            const targetDrug = targetId ? DRUG_DATABASE.find(d => d.id === targetId) : null;
-            if (!targetDrug) continue;
+          if (customAiKey) {
+            const scanMaxW = Math.min(1200, img.width);
+            const scanDataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, scanMaxW, 0.85);
+            const base64Body = scanDataUrl.split(',')[1];
+            const { items: detectedItems } = await detectAndCropDrugsFromImage(base64Body, 'image/jpeg');
 
-            let sx = 0, sy = 0, sw = img.width, sh = img.height;
-            if (Array.isArray(item.box_2d) && item.box_2d.length === 4) {
-              const [ymin, xmin, ymax, xmax] = item.box_2d.map(Number);
-              if (![ymin, xmin, ymax, xmax].some(isNaN) && ymax > ymin && xmax > xmin) {
-                // 外擴 4% 邊距讓藥錠裁切更完整美觀
-                const padY = (ymax - ymin) * 0.04;
-                const padX = (xmax - xmin) * 0.04;
-                const normY1 = Math.max(0, ymin - padY) / 1000;
-                const normX1 = Math.max(0, xmin - padX) / 1000;
-                const normY2 = Math.min(1000, ymax + padY) / 1000;
-                const normX2 = Math.min(1000, xmax + padX) / 1000;
+            for (const item of detectedItems) {
+              const targetId = item && item.id ? parseInt(item.id, 10) : null;
+              const targetDrug = targetId ? DRUG_DATABASE.find(d => d.id === targetId) : null;
+              if (!targetDrug) continue;
 
-                sx = Math.round(normX1 * img.width);
-                sy = Math.round(normY1 * img.height);
-                sw = Math.max(10, Math.round((normX2 - normX1) * img.width));
-                sh = Math.max(10, Math.round((normY2 - normY1) * img.height));
+              let sx = 0, sy = 0, sw = img.width, sh = img.height;
+              if (Array.isArray(item.box_2d) && item.box_2d.length === 4) {
+                const [ymin, xmin, ymax, xmax] = item.box_2d.map(Number);
+                if (![ymin, xmin, ymax, xmax].some(isNaN) && ymax > ymin && xmax > xmin) {
+                  const padY = (ymax - ymin) * 0.04;
+                  const padX = (xmax - xmin) * 0.04;
+                  sx = Math.round((Math.max(0, xmin - padX) / 1000) * img.width);
+                  sy = Math.round((Math.max(0, ymin - padY) / 1000) * img.height);
+                  sw = Math.max(10, Math.round(((Math.min(1000, xmax + padX) - Math.max(0, xmin - padX)) / 1000) * img.width));
+                  sh = Math.max(10, Math.round(((Math.min(1000, ymax + padY) - Math.max(0, ymin - padY)) / 1000) * img.height));
+                }
+              }
+              const croppedDataUrl = compressImageToDataURL(img, sx, sy, sw, sh, 260, 0.76);
+              if (croppedDataUrl) {
+                appState.customImages[targetDrug.id] = croppedDataUrl;
+                if (window.CloudSync && window.CloudSync.user) {
+                  window.CloudSync.pushSingleImageToCloud(targetDrug.id, croppedDataUrl);
+                }
+                totalMatchedPills++;
+                fileMatchedCount++;
+                if (logBox) {
+                  logBox.innerHTML += `<div class="text-muji-sage font-medium">✂️ AI 裁切配對 → #${targetDrug.id} ${escapeHTML(targetDrug.brand)}</div>`;
+                  logBox.scrollTop = logBox.scrollHeight;
+                }
               }
             }
-
-            const croppedDataUrl = compressImageToDataURL(img, sx, sy, sw, sh, 260, 0.76);
-            if (croppedDataUrl) {
-              appState.customImages[targetDrug.id] = croppedDataUrl;
-              if (window.CloudSync && window.CloudSync.user) {
-                window.CloudSync.pushSingleImageToCloud(targetDrug.id, croppedDataUrl);
-              }
-              totalMatchedPills++;
-              fileMatchedCount++;
-              if (logBox) {
-                logBox.innerHTML += `<div class="text-muji-sage font-medium">✂️ 已裁切配對 → #${targetDrug.id} ${escapeHTML(targetDrug.brand)}</div>`;
-                logBox.scrollTop = logBox.scrollHeight;
-              }
-            }
+          } else {
+            const matchedInFile = await runOfflineOCRAndCrop(img, logBox);
+            fileMatchedCount += matchedInFile;
+            totalMatchedPills += matchedInFile;
           }
 
           if (fileMatchedCount === 0 && logBox) {
-            logBox.innerHTML += `<div class="text-muji-rose">✕ ${escapeHTML(file.name)} → 未偵測到可對應的藥名與裸錠</div>`;
+            logBox.innerHTML += `<div class="text-muji-rose">✕ ${escapeHTML(file.name)} → 未偵測到可對應的藥名（可在圖鑑列表手動點擊「新增圖片」）</div>`;
             logBox.scrollTop = logBox.scrollHeight;
           }
         } catch (err) {
@@ -1822,15 +1902,16 @@ ${drugCatalogSummary}
       input.value = '';
       if (labelBtn) labelBtn.classList.remove('opacity-50', 'pointer-events-none');
       if (progressText) {
-        progressText.textContent = `裁切配對完成！共自動擷取並更新 ${totalMatchedPills} 顆裸錠圖片`;
+        progressText.textContent = `辨識完成！共自動配對並更新 ${totalMatchedPills} 顆裸錠圖片`;
       }
 
       if (totalMatchedPills > 0) {
         saveState();
         renderFlashcard();
         renderDirectory();
+        renderWrongList();
       }
-      showToast(`AI 自動框選裁切完成：共更新 ${totalMatchedPills} 題實物圖片！`);
+      showToast(`離線辨識完成：共更新 ${totalMatchedPills} 題實物圖片！`);
     }
 
     function handleGridImageUpload(event) {
@@ -1886,6 +1967,7 @@ ${drugCatalogSummary}
           if (saveState()) {
             renderFlashcard();
             renderDirectory();
+            renderWrongList();
             closeBackupModal();
             const endId = Math.min(100, startId + importedCount - 1);
             showToast(`已自動裁切九宮格並匯入 #${startId}～#${endId} 共 ${importedCount} 題實物圖！`);
@@ -1912,10 +1994,11 @@ ${drugCatalogSummary}
       appState.customImages = {};
       saveState();
       if (window.CloudSync && window.CloudSync.user && oldIds.length > 0) {
-        window.CloudSync.clearCloudImages(oldIds);
+        window.CloudSync.clearCloudImages();
       }
       renderFlashcard();
       renderDirectory();
+      renderWrongList();
       closeBackupModal();
       showToast('已清除所有自訂圖片並恢復擬真藥錠圖示');
     }
@@ -1978,6 +2061,9 @@ ${drugCatalogSummary}
     // 初始化啟動
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      const savedKey = getGeminiApiKey();
+      const keyInput = document.getElementById('gemini-apikey-input');
+      if (savedKey && keyInput) keyInput.value = savedKey;
       updateHeaderStats();
       initDirectoryCategories();
       renderFlashcard();
