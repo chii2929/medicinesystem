@@ -418,14 +418,16 @@
 
         <div class="flex gap-1.5">
           <input type="text" id="custom-sync-code-input" placeholder="輸入自訂同步代碼 (至少 4 碼)..." class="flex-1 px-3 py-2.5 rounded-xl border border-muji-border bg-white text-xs font-mono font-bold focus:outline-none focus:border-muji-slate" />
-          <button onclick="connectWithCustomCode()" class="px-4 py-2.5 rounded-xl bg-muji-slate text-white text-xs font-bold hover:opacity-90 transition shrink-0">
+          <button type="button" id="connect-sync-btn" onclick="connectWithCustomCode()" class="px-4 py-2.5 rounded-xl bg-muji-slate text-white text-xs font-bold hover:opacity-90 active:scale-95 transition shrink-0">
             連線同步
           </button>
         </div>
 
+        <div id="sync-error-hint" class="hidden p-2.5 rounded-xl bg-muji-roseLight border border-muji-rose/30 text-[11px] text-muji-rose font-medium leading-relaxed"></div>
+
         <div id="sync-active-actions" class="hidden pt-1 flex items-center justify-between gap-2">
           <span class="text-[11px] text-muji-sage font-semibold">✓ 已綁定代碼：<strong id="current-bound-code" class="font-mono"></strong></span>
-          <button onclick="forcePushAllToCloud()" class="px-3 py-1.5 rounded-lg bg-muji-sage text-white text-[11px] font-bold hover:opacity-90 transition">
+          <button type="button" onclick="forcePushAllToCloud()" class="px-3 py-1.5 rounded-lg bg-muji-sage text-white text-[11px] font-bold hover:opacity-90 transition">
             立即上傳同步
           </button>
         </div>
@@ -511,7 +513,11 @@
       off
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-
+    // =========================================================================
+    // 【請在此貼上你的 Firebase 專案金鑰設定】
+    // 貼上後推上 GitHub，前端畫面就只需要輸入自訂同步代碼即可跨裝置同步！
+    // =========================================================================
+// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 // TODO: Add SDKs for Firebase products that you want to use
@@ -579,7 +585,7 @@ const analytics = getAnalytics(app);
           onAuthStateChanged(this.auth, async (user) => {
             if (user) {
               this.user = user;
-              const code = this.getSavedRoomId();
+              const code = this.syncRoomId || this.getSavedRoomId();
               if (code) {
                 this.syncRoomId = code;
                 this.updateAuthUI(true, true);
@@ -589,21 +595,46 @@ const analytics = getAnalytics(app);
               }
             } else {
               this.stopRealtimeSync();
-              try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                  await signInWithCustomToken(this.auth, __initial_auth_token);
-                } else {
-                  await signInAnonymously(this.auth);
-                }
-              } catch (authErr) {
-                console.error('匿名認證失敗:', authErr);
-                this.updateAuthUI(false, true);
-              }
+              await this.ensureAnonymousAuth();
             }
           });
         } catch (err) {
           console.error('Realtime Database 初始化失敗:', err);
+          this.showSyncError(`Firebase 初始化失敗：${err.message}`);
           this.updateAuthUI(false, false);
+        }
+      },
+
+      async ensureAnonymousAuth() {
+        if (!this.auth) return null;
+        if (this.auth.currentUser) {
+          this.user = this.auth.currentUser;
+          return this.user;
+        }
+        try {
+          let cred;
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+          } else {
+            cred = await signInAnonymously(this.auth);
+          }
+          this.user = cred.user;
+          return this.user;
+        } catch (authErr) {
+          console.error('匿名認證失敗:', authErr);
+          this.showSyncError(`匿名登入失敗（請確認 Firebase Authentication 已開啟「匿名」登入）：${authErr.message}`);
+          return null;
+        }
+      },
+
+      showSyncError(msg) {
+        const errBox = document.getElementById('sync-error-hint');
+        if (!errBox) return;
+        if (msg) {
+          errBox.textContent = msg;
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.classList.add('hidden');
         }
       },
 
@@ -642,6 +673,7 @@ const analytics = getAnalytics(app);
         this.activeRef = ref(this.rtdb, `pill_sync/${safeKey}`);
 
         onValue(this.activeRef, (snapshot) => {
+          this.showSyncError('');
           if (!snapshot.exists()) {
             this.pushAllToCloud();
             return;
@@ -658,7 +690,8 @@ const analytics = getAnalytics(app);
           }
         }, (err) => {
           console.error('Realtime Database 同步監聽錯誤:', err);
-          window.showToast('雲端讀取受阻，請確認後台規則與匿名登入已開啟');
+          this.showSyncError(`雲端讀取失敗（請確認 Realtime Database 規則已設為 auth != null）：${err.message}`);
+          window.showToast('雲端讀取受阻，請查看設定視窗內的紅色提示');
         });
       },
 
@@ -674,48 +707,48 @@ const analytics = getAnalytics(app);
         const state = window.getAppStateSnapshot();
         const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
         try {
-          await update(ref(this.rtdb, `pill_sync/${safeKey}`), {
-            mastery: state.mastery || {},
-            wrongIds: state.wrongIds || [],
-            updatedAt: Date.now()
-          });
-        } catch (err) {
-          console.error('上傳進度至 RTDB 失敗:', err);
-        }
-      },
+    window.connectWithCustomCode = async function () {
+      const input = document.getElementById('custom-sync-code-input');
+      const btn = document.getElementById('connect-sync-btn');
+      const code = (input?.value || '').trim();
 
-      async pushSingleImageToCloud(drugId, dataUrl) {
-        if (!this.rtdb || !this.user || !this.syncRoomId || !dataUrl) return;
-        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
-        try {
-          await set(ref(this.rtdb, `pill_sync/${safeKey}/customImages/${drugId}`), dataUrl);
-        } catch (err) {
-          console.error(`上傳 #${drugId} 圖片至 RTDB 失敗:`, err);
-        }
-      },
+      if (code.length < 4) {
+        window.showToast('請輸入至少 4 個字元的自訂代碼');
+        if (input) input.focus();
+        return;
+      }
 
-      async pushAllToCloud() {
-        if (!this.rtdb || !this.user || !this.syncRoomId || !window.getAppStateSnapshot) return;
-        const state = window.getAppStateSnapshot();
-        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
-        try {
-          await set(ref(this.rtdb, `pill_sync/${safeKey}`), {
-            mastery: state.mastery || {},
-            wrongIds: state.wrongIds || [],
-            customImages: state.customImages || {},
-            updatedAt: Date.now()
-          });
-        } catch (err) {
-          console.error('全量上傳 RTDB 失敗:', err);
-        }
-      },
+      if (!window.CloudSync || !window.CloudSync.rtdb) {
+        const msg = '尚未在程式碼第 369 行的 FIREBASE_CONFIG 填入完整金鑰（需包含 apiKey 與 databaseURL）！';
+        if (window.CloudSync) window.CloudSync.showSyncError(msg);
+        window.showToast('尚未填入 Firebase 金鑰，請看設定視窗提示');
+        return;
+      }
 
-      async clearCloudImages() {
-        if (!this.rtdb || !this.user || !this.syncRoomId) return;
-        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
-        try {
-          await remove(ref(this.rtdb, `pill_sync/${safeKey}/customImages`));
-        } catch (e) {}
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '連線中...';
+      }
+
+      try {
+        localStorage.setItem('bare_tablet_sync_room', code);
+        window.CloudSync.syncRoomId = code;
+
+        // 確保匿名登入已完成再開啟資料庫同步
+        const user = await window.CloudSync.ensureAnonymousAuth();
+        if (!user) return;
+
+        window.CloudSync.showSyncError('');
+        window.CloudSync.updateAuthUI(true, true);
+        window.CloudSync.startRealtimeSync(code);
+        window.showToast(`已成功連線至專屬代碼「${code}」並開啟即時同步！`);
+      } catch (err) {
+        window.CloudSync.showSyncError(`連線失敗：${err.message}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '連線同步';
+        }
       }
     };
 
