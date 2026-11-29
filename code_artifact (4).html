@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>裸錠辨識記憶系統｜100題考前衝刺</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            muji: {
+              bg: '#F7F5F0',
+              card: '#FFFFFF',
+              border: '#E6E2D8',
+              text: '#2C2A29',
+              muted: '#7A756E',
+              sage: '#5B7A67',
+              sageLight: '#EBF1ED',
+              slate: '#5A7184',
+              slateLight: '#ECF0F3',
+              amber: '#B87D3B',
+              amberLight: '#F9F1E6',
+              rose: '#B85C5C',
+              roseLight: '#F8ECEC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 卡片 3D 翻轉特效與基礎防跑版樣式 */
+    body {
+      background-color: #F7F5F0;
+      color: #2C2A29;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* 隱藏橫向捲軸但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- ==================== 頂部極簡狀態列 ==================== -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/90 backdrop-blur-md border-b border-muji-border px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-muji-sage text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          Rx
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-muji-text">裸錠辨識記憶系統</h1>
+          <p class="text-[11px] text-muji-muted">
+            已精熟 <span id="header-mastered-count" class="font-bold text-muji-sage">0</span> / 100 題
+            <span class="mx-1">·</span>
+            錯題 <span id="header-wrong-count" class="font-bold text-muji-rose">0</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white border border-muji-border text-muji-text hover:bg-muji-sageLight transition shadow-sm" title="圖片匯入與進度備份">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 整體掌握度進度條 -->
+    <div class="max-w-2xl mx-auto mt-2.5">
+      <div class="w-full h-1.5 bg-muji-border/60 rounded-full overflow-hidden">
+        <div id="header-progress-bar" class="h-full bg-muji-sage transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容區域 ==================== -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4">
+
+    <!-- ==================== 分頁 1：記憶閃卡 ==================== -->
+    <section id="view-flashcard" class="space-y-4">
+      <!-- 篩選與跳題列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-muji-border shadow-sm">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="setFlashcardFilter('all')" id="fc-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-muji-sage text-white transition">全部 (100)</button>
+          <button onclick="setFlashcardFilter('unmastered')" id="fc-filter-unmastered" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muji-muted hover:bg-muji-bg transition">待加強</button>
+          <button onclick="setFlashcardFilter('trap')" id="fc-filter-trap" class="px-3 py-1.5 rounded-xl text-xs font-medium text-muji-muted hover:bg-muji-bg transition">易混淆 V.S.</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs text-muji-muted font-medium" id="fc-counter">1 / 100</span>
+          <button onclick="shuffleFlashcards()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-muji-slateLight text-muji-slate hover:opacity-80 transition" title="隨機洗牌">
+            🔀 洗牌
+          </button>
+        </div>
+      </div>
+
+      <!-- 翻轉閃卡本體 -->
+      <div class="perspective-1000 w-full">
+        <div id="flashcard-inner" onclick="flipFlashcard()" class="relative w-full min-h-[390px] transition-transform duration-500 transform-style-3d cursor-pointer">
+          
+          <!-- 正面：裸錠外觀與刻字線索 -->
+          <div class="backface-hidden w-full min-h-[390px] bg-white rounded-3xl border border-muji-border shadow-sm p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span id="fc-front-id" class="px-3 py-1 rounded-full text-xs font-bold bg-muji-bg text-muji-text border border-muji-border">#01</span>
+              <div class="flex items-center gap-1.5">
+                <span id="fc-front-trap-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-muji-amberLight text-muji-amber">⚠️ 易混淆規格</span>
+                <span id="fc-front-status" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-muji-bg text-muji-muted">未標記</span>
+              </div>
+            </div>
+
+            <!-- 擬真藥錠 SVG 或使用者匯入的實物照片 -->
+            <div class="my-4 flex flex-col items-center justify-center flex-1">
+              <div id="fc-visual-container" class="w-48 h-36 rounded-2xl bg-[#FAF9F6] border border-muji-border/70 flex items-center justify-center p-3 overflow-hidden shadow-inner">
+                <!-- 動態渲染 SVG 或 img -->
+              </div>
+              <div class="mt-4 text-center space-y-1">
+                <div class="text-xs text-muji-muted uppercase tracking-wider font-semibold">刻字 / 辨識特徵</div>
+                <div id="fc-front-imprint" class="text-xl font-bold text-muji-text tracking-wide">無特殊刻字</div>
+                <p id="fc-front-features" class="text-xs text-muji-muted max-w-xs mx-auto leading-relaxed">外觀描述</p>
+              </div>
+            </div>
+
+            <div class="text-center text-xs text-muji-muted flex items-center justify-center gap-1.5 pt-2 border-t border-muji-border/50">
+              <span>點擊卡片翻面查看藥名與學名</span>
+            </div>
+          </div>
+
+          <!-- 背面：完整藥名、學名、藥理分類與實物圖工具 -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 w-full min-h-[390px] bg-white rounded-3xl border-2 border-muji-sage/40 shadow-md p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-muji-border/60">
+                <span id="fc-back-id" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-muji-sageLight text-muji-sage">#01</span>
+                <span id="fc-back-category" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-muji-slateLight text-muji-slate">藥理分類</span>
+              </div>
+
+              <div class="mt-4 space-y-2">
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <h2 id="fc-back-brand" class="text-2xl font-bold text-muji-text tracking-tight">Bensau</h2>
+                  <span id="fc-back-strength" class="px-2 py-0.5 rounded-md text-xs font-bold bg-muji-bg text-muji-text border border-muji-border">100mg/cap</span>
+                </div>
+                <div class="text-sm font-medium text-muji-sage">
+                  學名：<span id="fc-back-generic" class="font-semibold">Benzonatate</span>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3.5 rounded-2xl bg-[#FAF9F6] border border-muji-border/70 space-y-1.5 text-xs">
+                <div><span class="font-bold text-muji-text">刻字特徵：</span><span id="fc-back-imprint" class="text-muji-muted"></span></div>
+                <div><span class="font-bold text-muji-text">外觀細節：</span><span id="fc-back-features" class="text-muji-muted"></span></div>
+                <div id="fc-back-vsnote-wrap" class="hidden pt-1 text-muji-amber font-semibold">
+                  ⚠️ 對比提醒：<span id="fc-back-vsnote"></span>
+                </div>
+                <div class="pt-1 text-[11px] text-muji-muted/80">
+                  📋 考古備註：<span id="fc-back-olddiff"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 實物照片檢索與單張上傳 (阻止事件冒泡避免觸發翻面) -->
+            <div class="pt-3 border-t border-muji-border/60 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
+              <a id="fc-google-img-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-muji-slateLight text-muji-slate text-xs font-semibold text-center hover:opacity-80 transition">
+                🔍 Google 查實物圖
+              </a>
+              <label class="flex-1 py-2 px-3 rounded-xl bg-muji-bg border border-muji-border text-muji-text text-xs font-semibold text-center cursor-pointer hover:bg-muji-border/30 transition">
+                📷 上傳此題照片
+                <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, currentFlashcardDrug().id)" />
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 熟練度標記與上下題控制列 -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="rateFlashcard('forgot')" class="py-3 px-2 rounded-2xl bg-muji-roseLight text-muji-rose font-bold text-xs border border-muji-rose/20 active:scale-95 transition">
+          😵 忘記了
+        </button>
+        <button onclick="rateFlashcard('unsure')" class="py-3 px-2 rounded-2xl bg-muji-amberLight text-muji-amber font-bold text-xs border border-muji-amber/20 active:scale-95 transition">
+          🤔 猶豫一下
+        </button>
+        <button onclick="rateFlashcard('mastered')" class="py-3 px-2 rounded-2xl bg-muji-sageLight text-muji-sage font-bold text-xs border border-muji-sage/20 active:scale-95 transition">
+          😎 秒答精熟
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button onclick="prevFlashcard()" class="flex-1 py-2.5 rounded-xl bg-white border border-muji-border text-xs font-semibold text-muji-text hover:bg-muji-bg transition">
+          ← 上一題
+        </button>
+        <button onclick="nextFlashcard()" class="flex-1 py-2.5 rounded-xl bg-white border border-muji-border text-xs font-semibold text-muji-text hover:bg-muji-bg transition">
+          下一題 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：手寫模擬測驗 ==================== -->
+    <section id="view-quiz" class="hidden space-y-4">
+      <!-- 測驗設定面板 -->
+      <div id="quiz-setup" class="bg-white rounded-3xl border border-muji-border p-6 shadow-sm space-y-5">
+        <div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-muji-sageLight text-muji-sage">考前手寫盲測</span>
+          <h2 class="text-lg font-bold text-muji-text mt-2">選擇測驗模式</h2>
+          <p class="text-xs text-muji-muted mt-1 leading-relaxed">
+            一般題目只需手打輸入<strong class="text-muji-text">商品藥名</strong>即可過關；遇到<strong class="text-muji-amber">同成分不同劑量/劑型</strong>陷阱題時，系統會亮起提示並檢查劑量規格！
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="startQuiz('random20')" class="p-4 rounded-2xl border border-muji-border bg-[#FAF9F6] hover:border-muji-sage text-left transition group">
+            <div class="text-sm font-bold text-muji-text group-hover:text-muji-sage">⚡ 隨堂 20 題快測</div>
+            <div class="text-xs text-muji-muted mt-1">隨機抽取 20 題模擬日常小考</div>
+          </button>
+
+          <button onclick="startQuiz('trap')" class="p-4 rounded-2xl border border-muji-amber/40 bg-muji-amberLight/50 hover:border-muji-amber text-left transition">
+            <div class="text-sm font-bold text-muji-amber">⚠️ 同成分多規格陷阱特訓</div>
+            <div class="text-xs text-muji-muted mt-1">專攻 Sevikar HCT、Harnalidge OCAS 等易混淆規格</div>
+          </button>
+
+          <button onclick="startQuiz('wrong')" class="p-4 rounded-2xl border border-muji-rose/30 bg-muji-roseLight/40 hover:border-muji-rose text-left transition">
+            <div class="text-sm font-bold text-muji-rose">📕 錯題本集中複習</div>
+            <div class="text-xs text-muji-muted mt-1">針對先前答錯的題目重新盲測</div>
+          </button>
+
+          <button onclick="startQuiz('all')" class="p-4 rounded-2xl border border-muji-border bg-[#FAF9F6] hover:border-muji-slate text-left transition">
+            <div class="text-sm font-bold text-muji-slate">🏆 全真 100 題大挑戰</div>
+            <div class="text-xs text-muji-muted mt-1">完整 100 題總驗收</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 測驗進行中面板 -->
+      <div id="quiz-active" class="hidden bg-white rounded-3xl border border-muji-border p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <span id="quiz-progress-text" class="text-xs font-bold text-muji-slate bg-muji-slateLight px-3 py-1 rounded-full">第 1 / 20 題</span>
+          <button onclick="quitQuiz()" class="text-xs text-muji-muted hover:text-muji-rose font-medium">結束測驗</button>
+        </div>
+
+        <!-- 題目視覺與線索區 -->
+        <div class="flex flex-col items-center text-center space-y-3 py-2">
+          <div id="quiz-visual-container" class="w-48 h-36 rounded-2xl bg-[#FAF9F6] border border-muji-border flex items-center justify-center p-3 overflow-hidden">
+          </div>
+          <div>
+            <div class="text-xs text-muji-muted">刻字與外觀線索</div>
+            <div id="quiz-imprint" class="text-lg font-bold text-muji-text mt-0.5">STD 128</div>
+            <div id="quiz-features" class="text-xs text-muji-muted mt-0.5">白色圓形膜衣錠</div>
+          </div>
+        </div>
+
+        <!-- 需標明劑量提示徽章 -->
+        <div id="quiz-dose-warning" class="hidden p-3 rounded-xl bg-muji-amberLight border border-muji-amber/30 text-xs text-muji-amber font-semibold text-center">
+          ⚠️ 注意：此藥品有同成分不同劑量/劑型，請一併寫出規格（例如：400mg、CR、HCT、Duo）！
+        </div>
+
+        <!-- 手寫輸入框 -->
+        <div class="space-y-3">
+          <input
+            type="text"
+            id="quiz-input"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="請手打輸入商品藥名..."
+            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); if(!quizAnswered){ submitHandwritingAnswer(); } else { nextQuizQuestion(); } }"
+            class="w-full px-4 py-3.5 rounded-2xl border-2 border-muji-border focus:border-muji-sage focus:outline-none text-center text-base font-bold text-muji-text bg-[#FAF9F6]"
+          />
+
+          <button id="quiz-submit-btn" onclick="submitHandwritingAnswer()" class="w-full py-3.5 rounded-2xl bg-muji-sage text-white font-bold text-sm shadow-sm hover:opacity-90 active:scale-[0.99] transition">
+            送出答案
+          </button>
+
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden w-full py-3.5 rounded-2xl bg-muji-slate text-white font-bold text-sm shadow-sm hover:opacity-90 active:scale-[0.99] transition">
+            下一題 →
+          </button>
+        </div>
+
+        <!-- 判題回饋區 -->
+        <div id="quiz-feedback" class="hidden"></div>
+      </div>
+
+      <!-- 測驗結算面板 -->
+      <div id="quiz-result" class="hidden bg-white rounded-3xl border border-muji-border p-6 shadow-sm text-center space-y-5">
+        <div class="w-16 h-16 rounded-full bg-muji-sageLight text-muji-sage flex items-center justify-center text-2xl font-bold mx-auto">
+          ✓
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-muji-text">測驗完成！</h3>
+          <p class="text-sm text-muji-muted mt-1">
+            本次得分：<span id="quiz-final-score" class="text-xl font-bold text-muji-sage">0</span> / <span id="quiz-final-total">20</span>
+          </p>
+        </div>
+        <button onclick="quitQuiz()" class="w-full py-3 rounded-2xl bg-muji-sage text-white font-bold text-sm">
+          返回測驗選單
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：特徵圖鑑與刻字反查 ==================== -->
+    <section id="view-directory" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-3xl border border-muji-border shadow-sm space-y-3">
+        <div class="relative">
+          <input
+            type="text"
+            id="dir-search-input"
+            oninput="renderDirectory()"
+            placeholder="輸入刻字（如 312、YSP）、藥名、學名或題號..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-muji-border text-sm focus:border-muji-sage focus:outline-none"
+          />
+          <svg class="w-4 h-4 text-muji-muted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+
+        <!-- 藥理分類快速篩選膠囊 -->
+        <div id="dir-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- 動態產生分類按鈕 -->
+        </div>
+      </div>
+
+      <div id="dir-list-container" class="space-y-2.5">
+        <!-- 動態渲染 100 題圖鑑卡片 -->
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：錯題本 ==================== -->
+    <section id="view-wrong" class="hidden space-y-4">
+      <div class="bg-white p-5 rounded-3xl border border-muji-border shadow-sm flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-muji-text">專屬錯題本</h2>
+          <p class="text-xs text-muji-muted mt-0.5">測驗答錯或閃卡標記「忘記」會自動收錄於此</p>
+        </div>
+        <button onclick="startQuizFromWrongTab()" class="px-4 py-2 rounded-xl bg-muji-rose text-white text-xs font-bold shadow-sm hover:opacity-90 transition">
+          開始重測
+        </button>
+      </div>
+
+      <div id="wrong-list-container" class="space-y-2.5">
+        <!-- 動態渲染錯題清單 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 底部固定導航列 ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-muji-border px-2 py-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1">
+      <button onclick="switchTab('flashcard')" id="nav-flashcard" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-sage bg-muji-sageLight/70 font-bold transition">
+        <span class="text-base">🗂️</span>
+        <span class="text-[11px] mt-0.5">記憶閃卡</span>
+      </button>
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
+        <span class="text-base">✍️</span>
+        <span class="text-[11px] mt-0.5">手寫測驗</span>
+      </button>
+      <button onclick="switchTab('directory')" id="nav-directory" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
+        <span class="text-base">🔍</span>
+        <span class="text-[11px] mt-0.5">辨識圖鑑</span>
+      </button>
+      <button onclick="switchTab('wrong')" id="nav-wrong" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition">
+        <span class="text-base">📕</span>
+        <span class="text-[11px] mt-0.5">錯題本</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 設定、九宮格裁切與備份彈窗 ==================== -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-muji-border shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-muji-text">圖片匯入與進度管理</h3>
+        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-muji-muted hover:bg-muji-bg">✕</button>
+      </div>
+
+      <!-- 1. 九宮格圖鑑自動裁切匯入器 -->
+      <div class="p-4 rounded-2xl bg-muji-sageLight/60 border border-muji-sage/30 space-y-3">
+        <div class="text-xs font-bold text-muji-sage">🧩 九宮格圖鑑自動裁切匯入 (3×3)</div>
+        <p class="text-[11px] text-muji-muted leading-relaxed">
+          上傳 9 格一組的藥錠圖鑑截圖，輸入左上角第一格題號（例如 <code class="font-bold text-muji-text">29</code>），系統將自動切割並配對塞入對應卡片！
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-muji-text mb-1">左上角起始題號</label>
+            <input type="number" id="grid-start-id" value="29" min="1" max="100" class="w-full px-3 py-2 rounded-xl border border-muji-border bg-white text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-muji-text mb-1">題號排列方向</label>
+            <select id="grid-direction" class="w-full px-2.5 py-2 rounded-xl border border-muji-border bg-white text-xs font-semibold">
+              <option value="col">直向 (由上往下再往右)</option>
+              <option value="row">橫向 (由左往右再往下)</option>
+            </select>
+          </div>
+        </div>
+        <label class="block w-full py-2.5 rounded-xl bg-muji-sage text-white text-xs font-bold text-center cursor-pointer hover:opacity-90 transition">
+          選擇九宮格圖片並自動裁切
+          <input type="file" accept="image/*" class="hidden" onchange="handleGridImageUpload(event)" />
+        </label>
+      </div>
+
+      <!-- 2. 多張獨立照片批次自動配對 -->
+      <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-muji-border space-y-2.5">
+        <div class="text-xs font-bold text-muji-text">🤖 AI 讀圖批次自動辨識匯入</div>
+        <p class="text-[11px] text-muji-muted leading-relaxed">
+          檔名沒寫藥名也沒關係！只要<strong class="text-muji-text">圖片畫面內有印商品名</strong>，全選上傳後系統會自動讀取圖中文字並更新至對應題號。
+        </p>
+        <label id="ai-batch-label" class="block w-full py-2.5 rounded-xl bg-muji-slate text-white text-xs font-bold text-center cursor-pointer hover:opacity-90 transition">
+          全選多張圖片 AI 自動辨識配對
+          <input type="file" id="ai-batch-input" accept="image/*" multiple class="hidden" onchange="handleAIBatchImageUpload(event)" />
+        </label>
+        <div id="ai-batch-status" class="hidden p-2.5 rounded-xl bg-white border border-muji-border text-[11px] text-muji-text space-y-1">
+          <div id="ai-batch-progress-text" class="font-bold text-muji-sage">準備辨識中...</div>
+          <div id="ai-batch-log" class="text-muji-muted max-h-24 overflow-y-auto leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- 3. 進度備份與重置 -->
+      <div class="pt-2 border-t border-muji-border space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportProgressJSON()" class="py-2.5 rounded-xl bg-muji-slateLight text-muji-slate text-xs font-bold">
+            匯出學習進度
+          </button>
+          <button onclick="clearAllCustomImages()" class="py-2.5 rounded-xl bg-muji-roseLight text-muji-rose text-xs font-bold">
+            清除已匯入照片
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 輕量級提示訊息框 (取代 alert) ==================== -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-text" class="px-4 py-2.5 rounded-full bg-muji-text text-white text-xs font-semibold shadow-lg whitespace-nowrap">
+      提示訊息
+    </div>
+  </div>
+
+  <script>
+    // ==================== 完整 100 題裸錠資料庫 (含學名、藥理分類、特殊形狀與易混淆規則) ====================
+    const DRUG_DATABASE = [
+      { id: 1, brand: "Bensau", acceptNames: ["bensau"], requireDose: false, strength: "100mg/cap", generic: "Benzonatate", category: "呼吸系統/鎮咳", imprint: "無刻字軟膠囊", features: "淡黃色透明橢圓形軟膠囊", shape: "capsule", color: "#F7DC6F", color2: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Bensau" },
+      { id: 2, brand: "Behyd", acceptNames: ["behyd"], requireDose: false, strength: "4mg/tab", generic: "Benzylhydrochlorothiazide", category: "心血管/利尿降壓", imprint: "TKP / 120", features: "白色圓形錠，一面刻 TKP 另一面刻 120", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Behyd" },
+      { id: 3, brand: "Seroquel 25mg", acceptNames: ["seroquel", "seroquel 25", "seroquel 25mg"], requireDose: false, strength: "25mg/tab", generic: "Quetiapine", category: "中樞神經/抗精神病", imprint: "無特殊刻字", features: "蜜桃色/淡橘紅色圓形膜衣錠", shape: "round", color: "#F5B7B1", hasScore: false, vsNote: "", oldDiff: "舊版同為 Seroquel 25mg" },
+      { id: 4, brand: "Wintermin", acceptNames: ["wintermin", "wintermin 12.5", "wintermin 12.5mg"], requireDose: false, strength: "12.5mg/tab", generic: "Chlorpromazine", category: "中樞神經/抗精神病", imprint: "無特殊刻字", features: "白色糖衣圓錠", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Wintermin" },
+      { id: 5, brand: "Mesyrel", acceptNames: ["mesyrel", "mesyrel 50", "mesyrel 50mg"], requireDose: false, strength: "50mg/tab", generic: "Trazodone", category: "中樞神經/抗憂鬱", imprint: "LO / 3", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Mesyrel" },
+      { id: 6, brand: "Etoricoxib", acceptNames: ["etoricoxib", "arcoxia", "etoricoxib 60", "etoricoxib 60mg"], requireDose: false, strength: "60mg/tab", generic: "Etoricoxib", category: "消炎止痛/COX-2抑制劑", imprint: "200", features: "藍綠色蘋果形雙凸膜衣錠，刻字 200", shape: "shield", color: "#76D7C4", hasScore: false, vsNote: "", oldDiff: "舊版標註 Arcoxia / Etoricoxib" },
+      { id: 7, brand: "Ultracet", acceptNames: ["ultracet"], requireDose: false, strength: "37.5mg+325mg/tab", generic: "Tramadol + Acetaminophen", category: "消炎止痛/複方鎮痛", imprint: "APO", features: "淡黃色長橢圓形膜衣錠，刻字 APO", shape: "oval", color: "#F9E79F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Ultracet" },
+      { id: 8, brand: "Lexotan", acceptNames: ["lexotan", "lexotan 3", "lexotan 3mg"], requireDose: false, strength: "3mg/tab", generic: "Bromazepam", category: "中樞神經/鎮靜安眠", imprint: "232 / GP", features: "淡粉紅色圓柱形扁錠，一面刻痕", shape: "round", color: "#FADBD8", hasScore: true, vsNote: "", oldDiff: "舊版同為 Lexotan" },
+      { id: 9, brand: "Xarelto 15mg", acceptNames: ["xarelto", "xarelto 15", "xarelto 15mg"], requireDose: false, strength: "15mg/tab", generic: "Rivaroxaban", category: "血液系統/抗凝血劑", imprint: "15 / 十字標誌", features: "紅褐色圓形膜衣錠，一面刻 15", shape: "round", color: "#CD6155", hasScore: false, vsNote: "", oldDiff: "⚠️ 新題更新（舊版為 Minocin 100mg）" },
+      { id: 10, brand: "Herbesser", acceptNames: ["herbesser", "herbesser 30", "herbesser 30mg"], requireDose: false, strength: "30mg/tab", generic: "Diltiazem", category: "心血管/鈣離子阻斷劑", imprint: "TT / 120", features: "白色圓形錠，刻字 TT 120", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Herbesser 30mg" },
+      { id: 11, brand: "Methycobal", acceptNames: ["methycobal", "methylcobal", "mecobalamin"], requireDose: false, strength: "500mcg/tab", generic: "Mecobalamin (Vit B12)", category: "神經系統/維生素B12", imprint: "MB 50E / 309", features: "粉紅色糖衣圓錠", shape: "round", color: "#F5B7B1", hasScore: false, vsNote: "", oldDiff: "舊版同為 Methycobal" },
+      { id: 12, brand: "Folic Acid", acceptNames: ["folic acid", "folicacid"], requireDose: false, strength: "5mg(10mg)/tab", generic: "Folic Acid", category: "血液系統/造血維生素", imprint: "694", features: "黃色圓形扁平錠，刻字 694", shape: "round", color: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Folic Acid" },
+      { id: 13, brand: "Librium", acceptNames: ["librium", "librium 5", "librium 5mg"], requireDose: false, strength: "5mg/tab", generic: "Chlordiazepoxide", category: "中樞神經/抗焦慮劑", imprint: "無特殊刻字", features: "淡綠色糖衣圓錠", shape: "round", color: "#ABEBC6", hasScore: false, vsNote: "", oldDiff: "⚠️ 新題更新（舊版曾考 Amitriptyline）" },
+      { id: 14, brand: "Sevikar 5mg+20mg", acceptNames: ["sevikar", "sevikar 5 20", "sevikar 5mg 20mg"], requireDose: true, strength: "5mg+20mg/tab", generic: "Amlodipine + Olmesartan", category: "心血管/複方降血壓", imprint: "073", features: "白色圓形膜衣錠，刻字 073", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "區分 Sevikar (073) v.s. Sevikar HCT 5+20+12.5 (C5)", oldDiff: "⚠️ 新題更新（舊版曾考 Buscopan）" },
+      { id: 15, brand: "CellCept", acceptNames: ["cellcept", "cellcept 250", "cellcept 250mg"], requireDose: false, strength: "250mg/cap", generic: "Mycophenolate mofetil", category: "免疫系統/免疫抑制劑", imprint: "CellCept 250", features: "藍頭＋棕紅身雙色膠囊", shape: "capsule", color: "#5499C7", color2: "#CD6155", hasScore: false, vsNote: "", oldDiff: "舊版同為 CellCept 250mg" },
+      { id: 16, brand: "Cephadol", acceptNames: ["cephadol", "cephadol 25", "cephadol 25mg"], requireDose: false, strength: "25mg/tab", generic: "Diphenidol", category: "耳鼻喉/抗眩暈止吐", imprint: "STD / 128", features: "粉紅色糖衣圓錠，印有 STD 128", shape: "round", color: "#F5B7B1", hasScore: false, vsNote: "", oldDiff: "舊版同為 Cephadol" },
+      { id: 17, brand: "Codepine", acceptNames: ["codepine", "codepine 5", "codepine 5mg"], requireDose: false, strength: "5mg/tab", generic: "Amlodipine", category: "心血管/鈣離子阻斷劑", imprint: "C / STD", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Codepine" },
+      { id: 18, brand: "Zanidip", acceptNames: ["zanidip", "zanidip 10", "zanidip 10mg"], requireDose: false, strength: "10mg/tab", generic: "Lercanidipine", category: "心血管/鈣離子阻斷劑", imprint: "單面深刻痕", features: "黃色圓形膜衣錠，單面刻痕非常深", shape: "round", color: "#F7DC6F", hasScore: true, deepScore: true, vsNote: "", oldDiff: "舊版同為 Zanidip" },
+      { id: 19, brand: "Lasix", acceptNames: ["lasix", "lasix 40", "lasix 40mg"], requireDose: false, strength: "40mg/tab", generic: "Furosemide", category: "心血管/環利尿劑", imprint: "YSP 126 / 刻痕", features: "白色圓形錠，一面 YSP 126 一面刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Lasix" },
+      { id: 20, brand: "Exforge", acceptNames: ["exforge", "exforge 5 80"], requireDose: true, strength: "5mg+80mg/tab", generic: "Amlodipine + Valsartan", category: "心血管/複方降血壓", imprint: "NRNV", features: "暗黃色圓形膜衣錠，刻字 NRNV", shape: "round", color: "#F4D03F", hasScore: false, vsNote: "區分 Exforge (NRNV) v.s. Exforge HCT", oldDiff: "舊版同為 Exforge" },
+      { id: 21, brand: "Xigduo XR", acceptNames: ["xigduo", "xigduo xr", "xigduo xr 10 1000"], requireDose: false, strength: "10mg+1000mg/tab", generic: "Dapagliflozin + Metformin", category: "內分泌/複方降血糖", imprint: "1073 / 10/1000", features: "粉紅色長橢圓形雙凸膜衣錠", shape: "oval", color: "#F1948A", hasScore: false, vsNote: "", oldDiff: "⚠️ 新題更新（舊版曾考 Asverine）" },
+      { id: 22, brand: "Trandate", acceptNames: ["trandate", "trandate 200", "trandate 200mg"], requireDose: false, strength: "200mg/tab", generic: "Labetalol", category: "心血管/αβ阻斷劑", imprint: "AR / 刻痕", features: "白色圓形膜衣錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Trandate" },
+      { id: 23, brand: "NTS", acceptNames: ["nts", "n.t.s", "nts 10", "nts 10mg"], requireDose: false, strength: "10mg/tab", generic: "Nicorandil", category: "心血管/抗心絞痛", imprint: "刻痕", features: "白色圓形錠，單面刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 NTS" },
+      { id: 24, brand: "Prozac", acceptNames: ["prozac", "prozac 20", "prozac 20mg"], requireDose: false, strength: "20mg/tab(cap)", generic: "Fluoxetine", category: "中樞神經/SSRI抗憂鬱", imprint: "PROZAC 20", features: "綠黃雙色膠囊或白色可溶錠", shape: "capsule", color: "#52BE80", color2: "#F9E79F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Prozac" },
+      { id: 25, brand: "Dex-CTM", acceptNames: ["ctm", "dex ctm", "dex-ctm", "dexctm"], requireDose: false, strength: "2mg/tab", generic: "Dexchlorpheniramine", category: "呼吸過敏/抗組織胺", imprint: "刻痕", features: "粉紅色圓形錠，有刻痕", shape: "round", color: "#F5B7B1", hasScore: true, vsNote: "", oldDiff: "舊版標註 CTM" },
+      { id: 26, brand: "Urinorm", acceptNames: ["urinorm", "urinorm 100", "urinorm 100mg"], requireDose: false, strength: "100mg/tab", generic: "Benzbromarone", category: "代謝系統/降尿酸痛風", imprint: "SP / 416", features: "白色圓形錠，刻字 SP 416", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Urinorm" },
+      { id: 27, brand: "Xanax XR", acceptNames: ["xanax xr", "xanax xr 0.5", "xanax xr 0.5mg"], requireDose: true, strength: "0.5mg/tab", generic: "Alprazolam", category: "中樞神經/抗焦慮劑", imprint: "P&U / 57", features: "白色五角形持續性藥效錠，刻 P&U 57", shape: "pentagon", color: "#FFFFFF", hasScore: false, vsNote: "需寫出 XR 緩釋劑型", oldDiff: "舊版同為 Xanax XR 0.5mg" },
+      { id: 28, brand: "Tanatril", acceptNames: ["tanatril", "tanatril 10", "tanatril 10mg"], requireDose: false, strength: "10mg/tab", generic: "Imidapril", category: "心血管/ACEI降血壓", imprint: "TT / 刻痕", features: "白色圓形錠，一面刻 TT 並有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Tanatril" },
+      { id: 29, brand: "Keflex", acceptNames: ["keflex", "keflex 500", "keflex 500mg"], requireDose: false, strength: "500mg/cap", generic: "Cephalexin", category: "感染症/第一代頭孢菌素", imprint: "ST 007", features: "深綠色頭＋白色身雙色膠囊，印有 ST 007", shape: "capsule", color: "#196F3D", color2: "#F8F9F9", hasScore: false, vsNote: "", oldDiff: "舊版同為 Keflex" },
+      { id: 30, brand: "Forxiga", acceptNames: ["forxiga", "forxiga 10", "forxiga 10mg"], requireDose: false, strength: "10mg/tab", generic: "Dapagliflozin", category: "內分泌/SGLT2降血糖", imprint: "1428 / 10", features: "黃色菱形雙凸膜衣錠，一面刻 1428 一面刻 10", shape: "diamond", color: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Forxiga" },
+      { id: 31, brand: "Dilantin", acceptNames: ["dilantin", "dilantin 100", "dilantin 100mg"], requireDose: false, strength: "100mg/cap", generic: "Phenytoin", category: "中樞神經/抗癲癇", imprint: "VTRS VLE100 (或 PARKE 100)", features: "橘紅色頭＋白色身雙色膠囊", shape: "capsule", color: "#E65100", color2: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Dilantin 100mg" },
+      { id: 32, brand: "Jardiance Duo", acceptNames: ["jardiance duo", "jardianceduo"], requireDose: true, strength: "12.5mg+850mg/tab", generic: "Empagliflozin + Metformin", category: "內分泌/複方降血糖", imprint: "Logo S12 / 850", features: "淡紫粉紅色長橢圓形膜衣錠，刻 S12 與 850", shape: "oval", color: "#E8DAEF", hasScore: false, vsNote: "需寫出 Duo 複方劑型", oldDiff: "舊版同為 Jardiance Duo" },
+      { id: 33, brand: "Bismuth", acceptNames: ["bismuth", "bismuth 324", "bismuth 324mg"], requireDose: false, strength: "324mg/tab", generic: "Bismuth subcarbonate", category: "腸胃道/止瀉制酸劑", imprint: "單面刻痕", features: "白色圓形扁平錠，單面有一條深直刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Bismuth" },
+      { id: 34, brand: "Aldactone", acceptNames: ["aldactone", "aldactone 25", "aldactone 25mg"], requireDose: false, strength: "25mg/tab", generic: "Spironolactone", category: "心血管/保鉀利尿劑", imprint: "六角形S標誌 / 367", features: "淡黃色圓形膜衣錠，一面六角形 S 另一面刻 367", shape: "round", color: "#F9E79F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Aldactone" },
+      { id: 35, brand: "Sanyl", acceptNames: ["sanyl", "sanyl 50", "sanyl 50mg"], requireDose: false, strength: "50mg/tab", generic: "Dipyridamole", category: "血液系統/抗血小板", imprint: "Sanyl", features: "亮紅色光面圓形糖衣錠，表面印有白色 Sanyl", shape: "round", color: "#E74C3C", hasScore: false, vsNote: "", oldDiff: "舊版同為 Sanyl" },
+      { id: 36, brand: "Magnesium Oxide", acceptNames: ["magnesium oxide", "mgo", "mg o"], requireDose: false, strength: "250mg/tab", generic: "Magnesium Oxide", category: "腸胃道/制酸緩瀉劑", imprint: "SK / MGO", features: "白色圓形錠，一面刻 SK / MGO 並有中央刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版標註 MgO" },
+      { id: 37, brand: "Licodin", acceptNames: ["licodin", "licodin 100", "licodin 100mg"], requireDose: false, strength: "100mg/tab", generic: "Ticlopidine", category: "血液系統/抗血小板", imprint: "WD / 刻痕", features: "粉紅色圓形膜衣錠，一面刻 WD 另一面有刻痕", shape: "round", color: "#F1948A", hasScore: true, vsNote: "", oldDiff: "舊版同為 Licodin" },
+      { id: 38, brand: "Bislan", acceptNames: ["bislan", "bislan 12", "bislan 12mg"], requireDose: false, strength: "12mg/tab", generic: "Sennoside A+B", category: "腸胃道/刺激性瀉劑", imprint: "無特殊刻字", features: "褐色/深棕色糖衣圓錠", shape: "round", color: "#D5B895", hasScore: false, vsNote: "", oldDiff: "舊版同為 Bislan" },
+      { id: 39, brand: "Medicon", acceptNames: ["medicon", "medicon 15", "medicon 15mg"], requireDose: false, strength: "15mg/tab", generic: "Dextromethorphan", category: "呼吸系統/鎮咳劑", imprint: "單面刻痕", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Medicon" },
+      { id: 40, brand: "Urief", acceptNames: ["urief", "urielf", "urief 8", "urief 8mg"], requireDose: false, strength: "8mg/tab", generic: "Silodosin", category: "泌尿系統/攝護腺肥大", imprint: "SYN / 038", features: "白色圓形膜衣錠，刻字 SYN 038", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Urief" },
+      { id: 41, brand: "Digoxin", acceptNames: ["digoxin", "digoxin 0.25", "digoxin 0.25mg"], requireDose: false, strength: "0.25mg/tab", generic: "Digoxin", category: "心血管/強心苷", imprint: "D025 / 刻痕", features: "白色圓形錠，刻字 D025", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Digoxin" },
+      { id: 42, brand: "Pletaal", acceptNames: ["pletaal", "pletaal 100", "pletaal 100mg"], requireDose: false, strength: "100mg/tab", generic: "Cilostazol", category: "血液系統/抗血小板", imprint: "OG / 30", features: "白色圓形錠，刻字 OG 30", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Pletaal" },
+      { id: 43, brand: "Periactin", acceptNames: ["periactin", "periactin 4", "periactin 4mg"], requireDose: false, strength: "4mg/tab", generic: "Cyproheptadine", category: "呼吸過敏/抗組織胺", imprint: "單面刻痕", features: "白色圓形扁平錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Periactin" },
+      { id: 44, brand: "Scamin", acceptNames: ["scamin", "scamir", "scamin 1.5", "scamin 1.5mg"], requireDose: false, strength: "1.5mg/tab", generic: "Dihydroergotoxine", category: "神經循環/腦循環改善", imprint: "HID / WD", features: "白色圓形錠，刻字 HID WD", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Scamin" },
+      { id: 45, brand: "Trajenta Duo", acceptNames: ["trajenta duo", "tajenta duo", "trajentaduo"], requireDose: true, strength: "2.5mg+850mg/tab", generic: "Linagliptin + Metformin", category: "內分泌/複方降血糖", imprint: "D2 / 850", features: "淡橘棕色長橢圓形膜衣錠，刻 D2/850", shape: "oval", color: "#F5CBA7", hasScore: false, vsNote: "區分 Trajenta Duo (D2/850) v.s. Trajenta 5mg", oldDiff: "舊版同為 Trajenta Duo" },
+      { id: 46, brand: "Isormol", acceptNames: ["isormol", "isomol", "isormol 20", "isormol 20mg"], requireDose: false, strength: "20mg/tab", generic: "Isosorbide mononitrate", category: "心血管/硝酸鹽擴張劑", imprint: "211 / 20 / ISM", features: "白色圓形錠，刻字 211/20 與 ISM", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Isormol" },
+      { id: 47, brand: "Haldol", acceptNames: ["haldol", "haldol 5", "haldol 5mg"], requireDose: false, strength: "5mg/tab", generic: "Haloperidol", category: "中樞神經/抗精神病", imprint: "JANSSEN / H L", features: "淡藍色圓形錠，有刻痕", shape: "round", color: "#AED6F1", hasScore: true, vsNote: "", oldDiff: "舊版同為 Haldol 5mg" },
+      { id: 48, brand: "Rivotril", acceptNames: ["rivotril", "rivotril 0.5", "rivotril 0.5mg", "rivotril 2", "rivotril 2mg"], requireDose: false, strength: "0.5mg / 2mg/tab", generic: "Clonazepam", category: "中樞神經/抗癲癇鎮靜", imprint: "ROCHE / 十字刻痕", features: "淡橘色(0.5mg)或白色(2mg)圓錠，背面十字刻痕", shape: "round", color: "#FAD7A0", hasScore: true, crossScore: true, vsNote: "", oldDiff: "舊版同為 Rivotril" },
+      { id: 49, brand: "Zulitor", acceptNames: ["zulitor", "zulitor 4", "zulitor 4mg"], requireDose: false, strength: "4mg/tab", generic: "Pitavastatin", category: "心血管/Statin降血脂", imprint: "59", features: "淡粉橘色圓形膜衣錠，刻字 59", shape: "round", color: "#F5B7B1", hasScore: false, vsNote: "", oldDiff: "⚠️ 新題更新（舊版曾考 Zinga）" },
+      { id: 50, brand: "Baclofen", acceptNames: ["baclofen", "bacion", "baclofen 10", "baclofen 10mg"], requireDose: false, strength: "10mg/tab", generic: "Baclofen", category: "肌肉骨骼/中樞肌鬆劑", imprint: "BC / 10", features: "白色圓形錠，刻字 BC 10 並有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Baclofen" },
+      { id: 51, brand: "Serenal", acceptNames: ["serenal", "serenal 10", "serenal 10mg"], requireDose: false, strength: "10mg/cap", generic: "Oxazolam", category: "中樞神經/抗焦慮劑", imprint: "STD 514", features: "橘黃色與白色雙色膠囊，印有 STD 514", shape: "capsule", color: "#F5B041", color2: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Serenal" },
+      { id: 52, brand: "Transamin", acceptNames: ["transamin", "transamin 250", "transamin 250mg"], requireDose: false, strength: "250mg/cap(tab)", generic: "Tranexamic acid", category: "血液系統/止血劑", imprint: "STD", features: "紅白雙色膠囊或白色圓錠", shape: "capsule", color: "#EC7063", color2: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Transamin" },
+      { id: 53, brand: "Cefspan", acceptNames: ["cefspan", "cefspan 100", "cefspan 100mg"], requireDose: false, strength: "100mg/cap", generic: "Cefixime", category: "感染症/第三代頭孢菌素", imprint: "ST 081", features: "淡橘色與白色雙色膠囊，印有 ST 081", shape: "capsule", color: "#F8C471", color2: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Cefspan" },
+      { id: 54, brand: "Neurontin 100mg", acceptNames: ["neurontin 100", "neurontin 100mg"], requireDose: true, strength: "100mg/cap", generic: "Gabapentin", category: "中樞神經/抗癲癇神經痛", imprint: "Neurontin 100mg", features: "全白色硬膠囊，印有 Neurontin 100mg", shape: "capsule", color: "#FFFFFF", color2: "#FFFFFF", hasScore: false, vsNote: "區分 #54 Neurontin 100mg (白膠囊) v.s. #95 Neurontin 300mg (黃膠囊)", oldDiff: "舊版同為 Neurontin 100mg" },
+      { id: 55, brand: "Trileptal", acceptNames: ["trileptal", "trileptal 300", "trileptal 300mg"], requireDose: false, strength: "300mg/tab", generic: "Oxcarbazepine", category: "中樞神經/抗癲癇", imprint: "TE / CG", features: "黃色長橢圓形膜衣錠，兩面均有刻痕，刻 TE/CG", shape: "oval", color: "#F7DC6F", hasScore: true, vsNote: "", oldDiff: "舊版同為 Trileptal" },
+      { id: 56, brand: "Trental 400mg", acceptNames: ["trental", "trental 400", "trental 400mg"], requireDose: false, strength: "400mg/tab", generic: "Pentoxifylline", category: "血液循環/末梢血管擴張", imprint: "ATA", features: "粉紅色長橢圓形持續性藥效膜衣錠", shape: "oval", color: "#F5B7B1", hasScore: false, vsNote: "", oldDiff: "舊版同為 Trental 400" },
+      { id: 57, brand: "Xanthium 400mg", acceptNames: ["xanthium 400", "xanthium 400mg"], requireDose: true, strength: "400mg/cap", generic: "Theophylline", category: "呼吸系統/支氣管擴張", imprint: "400", features: "透明膠囊內含白色微粒，印有 400", shape: "capsule", color: "#EBF5FB", color2: "#FFFFFF", hasScore: false, vsNote: "區分 Xanthium 400mg v.s. 200mg", oldDiff: "舊版同為 Xanthium 400mg" },
+      { id: 58, brand: "Glucophage", acceptNames: ["glucophage", "glucophage 500", "glucophage 500mg"], requireDose: false, strength: "500mg/tab", generic: "Metformin", category: "內分泌/雙胍類降血糖", imprint: "GM", features: "白色圓形膜衣錠，刻字 GM", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Glucophage" },
+      { id: 59, brand: "Solaxin", acceptNames: ["solaxin", "solaxin 200", "solaxin 200mg"], requireDose: false, strength: "200mg/tab", generic: "Chlorzoxazone", category: "肌肉骨骼/肌肉鬆弛劑", imprint: "EISAI / SO 200", features: "淡橘紅色圓形錠，刻字 SO 200", shape: "round", color: "#F5CBA7", hasScore: false, vsNote: "", oldDiff: "舊版同為 Solaxin" },
+      { id: 60, brand: "Musco", acceptNames: ["musco", "musco 30", "musco 30mg"], requireDose: false, strength: "30mg/tab", generic: "Ambroxol", category: "呼吸系統/化痰劑", imprint: "STD / 189", features: "白色圓形錠，刻字 STD 189", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Musco" },
+      { id: 61, brand: "D.M.P.", acceptNames: ["dmp", "d.m.p", "d.m.p.", "dmp 10", "dmp 10mg"], requireDose: false, strength: "10mg/tab", generic: "Domperidone", category: "腸胃道/促進胃排空止吐", imprint: "SPD / 刻痕", features: "白色圓形錠，刻字 SPD 並有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 D.M.P" },
+      { id: 62, brand: "Salazopyrin", acceptNames: ["salazopyrin", "salazopyrin 500", "salazopyrin 500mg"], requireDose: false, strength: "500mg/tab", generic: "Sulfasalazine", category: "免疫風濕/DMARDs", imprint: "KPh / 102", features: "黃棕色長橢圓形腸溶錠", shape: "oval", color: "#F39C12", hasScore: false, vsNote: "", oldDiff: "舊版同為 Salazopyrin" },
+      { id: 63, brand: "Erispan", acceptNames: ["erispan", "erispan 0.25", "erispan 0.25mg"], requireDose: false, strength: "0.25mg/tab", generic: "Fludiazepam", category: "中樞神經/抗焦慮劑", imprint: "SCP / 017", features: "白色極小圓形錠，刻字 SCP 017", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Erispan" },
+      { id: 64, brand: "Premarin", acceptNames: ["premarin", "premarin 0.625", "premarin 0.625mg"], requireDose: false, strength: "0.625mg/tab", generic: "Conjugated Estrogens", category: "內分泌/雌激素荷爾蒙", imprint: "0.625", features: "暗紅色/紫紅色糖衣橢圓錠，印有 0.625", shape: "oval", color: "#922B21", hasScore: false, vsNote: "", oldDiff: "舊版同為 Premarin" },
+      { id: 65, brand: "Urso", acceptNames: ["urso", "urso 100", "urso 100mg"], requireDose: false, strength: "100mg/tab", generic: "Ursodeoxycholic acid", category: "腸胃肝膽/利膽保肝劑", imprint: "GBL / 100", features: "白色圓形錠，刻字 GBL 100", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Urso" },
+      { id: 66, brand: "Urecholine", acceptNames: ["urecholine", "urecholine 25", "urecholine 25mg"], requireDose: false, strength: "25mg/tab", generic: "Bethanechol", category: "泌尿系統/擬副交感神經", imprint: "J 13 / 刻痕", features: "粉紅色圓形錠，刻字 J 13", shape: "round", color: "#F5B7B1", hasScore: true, vsNote: "", oldDiff: "舊版同為 Urecholine" },
+      { id: 67, brand: "Novamine", acceptNames: ["novamine", "novamine 5", "novamine 8", "novamine 5mg"], requireDose: false, strength: "5mg/tab", generic: "Prochlorperazine", category: "耳鼻喉腸胃/止吐抗眩暈", imprint: "JCP", features: "白色圓形錠，刻字 JCP", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Novamine" },
+      { id: 68, brand: "Rowapraxin", acceptNames: ["rowapraxin", "rowapraxin 10", "rowapraxin 10mg"], requireDose: false, strength: "10mg/tab", generic: "Pipoxolan", category: "腸胃泌尿/平滑肌解痙", imprint: "ROWA-P", features: "白色圓形錠，刻字 ROWA-P", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Rowapraxin" },
+      { id: 69, brand: "Cozaar", acceptNames: ["cozaar", "cozaar 50", "cozaar 50mg"], requireDose: false, strength: "50mg/tab", generic: "Losartan", category: "心血管/ARB降血壓", imprint: "952", features: "白色水滴形/橢圓形膜衣錠，刻字 952", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Cozaar" },
+      { id: 70, brand: "Lipitor 10mg", acceptNames: ["lipitor 10", "lipitor 10mg"], requireDose: true, strength: "10mg/tab", generic: "Atorvastatin", category: "心血管/Statin降血脂", imprint: "PD 155 / 10", features: "白色橢圓形膜衣錠，一面刻 10", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "區分 Lipitor 10mg v.s. Lipitor 20mg (刻字 20)", oldDiff: "舊版同為 Lipitor 10mg" },
+      { id: 71, brand: "Concor 5mg", acceptNames: ["concor", "concor 5", "concor 5mg"], requireDose: false, strength: "5mg/tab", generic: "Bisoprolol", category: "心血管/β1選擇性阻斷劑", imprint: "單面刻痕", features: "淡黃色心形膜衣錠，中央有刻痕", shape: "heart", color: "#F9E79F", hasScore: true, vsNote: "", oldDiff: "舊版同為 Concor 5mg" },
+      { id: 72, brand: "Cravit", acceptNames: ["cravit", "cravit 500", "cravit 500mg"], requireDose: false, strength: "500mg/tab", generic: "Levofloxacin", category: "感染症/FQ類廣效抗生素", imprint: "DL / 刻痕", features: "淡粉紅色長橢圓形膜衣錠，有刻痕", shape: "oval", color: "#FADBD8", hasScore: true, vsNote: "", oldDiff: "舊版同為 Cravit" },
+      { id: 73, brand: "Mopride", acceptNames: ["mopride", "mopride 5", "mopride 5mg"], requireDose: false, strength: "5mg/tab", generic: "Mosapride", category: "腸胃道/促進胃腸蠕動", imprint: "MP", features: "白色圓形膜衣錠，刻字 MP", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Mopride" },
+      { id: 74, brand: "Doxycycline", acceptNames: ["doxycycline", "doxymycin", "doxycycline 100", "doxycycline 100mg"], requireDose: false, strength: "100mg/cap", generic: "Doxycycline", category: "感染症/四環黴素類", imprint: "無特殊刻字", features: "綠色/藍綠色硬膠囊", shape: "capsule", color: "#27AE60", color2: "#27AE60", hasScore: false, vsNote: "", oldDiff: "舊版同為 Doxycycline" },
+      { id: 75, brand: "Gascon", acceptNames: ["gascon", "gascon 40", "gascon 40mg"], requireDose: false, strength: "40mg/tab", generic: "Dimethicone (Simethicone)", category: "腸胃道/消脹氣劑", imprint: "無特殊刻字", features: "白色圓形錠", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Gascon" },
+      { id: 76, brand: "Co-Diovan", acceptNames: ["co-diovan", "codiovan", "co diovan", "co-diovan 80 12.5"], requireDose: false, strength: "80mg+12.5mg/tab", generic: "Valsartan + Hydrochlorothiazide", category: "心血管/複方降血壓", imprint: "HGH / CG", features: "淡橘色橢圓形膜衣錠，刻字 HGH CG", shape: "oval", color: "#FAD7A0", hasScore: false, vsNote: "", oldDiff: "舊版同為 Co-Diovan" },
+      { id: 77, brand: "Diflucan", acceptNames: ["diflucan", "diflucan 50", "diflucan 50mg"], requireDose: false, strength: "50mg/cap", generic: "Fluconazole", category: "感染症/抗黴菌劑", imprint: "FLU-50", features: "藍綠色頭＋白色身雙色膠囊，印有 FLU-50", shape: "capsule", color: "#5DADE2", color2: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Diflucan" },
+      { id: 78, brand: "Harnalidge 0.2mg", acceptNames: ["harnalidge 0.2", "harnalidge 0.2mg"], requireDose: true, strength: "0.2mg/tab", generic: "Tamsulosin", category: "泌尿系統/攝護腺肥大", imprint: "0.2 / 404", features: "白色口腔崩散錠，刻字 0.2", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "區分 Harnalidge 0.2mg v.s. Harnalidge OCAS 0.4mg (黃色刻 04)", oldDiff: "舊版同為 Harnalidge 0.2mg" },
+      { id: 79, brand: "Prednisolone", acceptNames: ["prednisolone", "prednisolone 5", "prednisolone 5mg"], requireDose: false, strength: "5mg/tab", generic: "Prednisolone", category: "內分泌免疫/類固醇", imprint: "CCP / 003", features: "粉紅色圓形錠，刻字 CCP 003", shape: "round", color: "#F5B7B1", hasScore: true, vsNote: "", oldDiff: "舊版同為 Prednisolone" },
+      { id: 80, brand: "Tritace", acceptNames: ["tritace", "tritace 2.5", "tritace 2.5mg"], requireDose: false, strength: "2.5mg/tab", generic: "Ramipril", category: "心血管/ACEI降血壓", imprint: "2.5 / HMR", features: "淡黃色長橢圓形錠，有刻痕，刻 2.5 HMR", shape: "oval", color: "#F9E79F", hasScore: true, vsNote: "", oldDiff: "舊版同為 Tritace" },
+      { id: 81, brand: "Nimotop", acceptNames: ["nimotop", "nimotop 30", "nimotop 30mg"], requireDose: false, strength: "30mg/tab", generic: "Nimodipine", category: "神經循環/腦血管擴張", imprint: "SK", features: "黃色圓形膜衣錠，刻字 SK", shape: "round", color: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Nimotop" },
+      { id: 82, brand: "Protase", acceptNames: ["protase", "protease", "protase 280", "protase 280mg"], requireDose: false, strength: "280mg/tab", generic: "Bromelain + L-Cysteine", category: "消炎消腫/蛋白分解酵素", imprint: "無特殊刻字", features: "黃色糖衣圓錠", shape: "round", color: "#F7DC6F", hasScore: false, vsNote: "", oldDiff: "舊版同為 Protase" },
+      { id: 83, brand: "Berotec", acceptNames: ["berotec", "berotec 2.5", "berotec 2.5mg"], requireDose: false, strength: "2.5mg/tab", generic: "Fenoterol", category: "呼吸系統/β2支氣管擴張", imprint: "單面刻痕", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Berotec" },
+      { id: 84, brand: "Tegretol", acceptNames: ["tegretol", "tegretol 200", "tegretol 200mg"], requireDose: false, strength: "200mg/tab", generic: "Carbamazepine", category: "中樞神經/抗癲癇三叉神經痛", imprint: "G K / CG", features: "白色圓形扁平錠，有刻痕，刻 GK CG", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Tegretol" },
+      { id: 85, brand: "Ponstan", acceptNames: ["ponstan", "ponstan 250", "ponstan 250mg"], requireDose: false, strength: "250mg/cap", generic: "Mefenamic acid", category: "消炎止痛/NSAID", imprint: "SP002", features: "淡黃色與淺藍色雙色膠囊，印有 SP002", shape: "capsule", color: "#F9E79F", color2: "#AED6F1", hasScore: false, vsNote: "", oldDiff: "舊版同為 Ponstan" },
+      { id: 86, brand: "PZA", acceptNames: ["pza", "pyrazinamide", "pza 500", "pza 500mg"], requireDose: false, strength: "500mg/tab", generic: "Pyrazinamide", category: "感染症/第一線抗結核藥", imprint: "P / 312", features: "白色圓形錠，刻字 P 與 312", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "⚠️ 注意同刻字 312：PZA (圓錠) v.s. Vytorin (橢圓錠)", oldDiff: "舊版同為 PZA" },
+      { id: 87, brand: "Vytorin", acceptNames: ["vytorin", "vytorin 10 20", "vytorin 10mg 20mg"], requireDose: false, strength: "10mg+20mg/tab", generic: "Ezetimibe + Simvastatin", category: "心血管/複方降血脂", imprint: "312", features: "白色長橢圓形錠，刻字 312", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "⚠️ 注意同刻字 312：Vytorin (橢圓錠) v.s. PZA (圓錠)", oldDiff: "舊版同為 Vytorin" },
+      { id: 88, brand: "Suwell", acceptNames: ["suwell", "sunwell"], requireDose: false, strength: "200mg+480mg+25mg/tab", generic: "Al(OH)3 + Mg(OH)2 + Simethicone", category: "腸胃道/複方制酸消脹氣", imprint: "EP", features: "白色圓形大錠，刻字 EP", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Suwell" },
+      { id: 89, brand: "Metisone", acceptNames: ["metisone", "metisone 4", "metisone 4mg"], requireDose: false, strength: "4mg/tab", generic: "Methylprednisolone", category: "內分泌免疫/類固醇", imprint: "YSP / 60", features: "白色圓形錠，刻字 YSP 60", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Metisone" },
+      { id: 90, brand: "Amiodarone", acceptNames: ["amiodarone", "cordarone", "amiodarone 200", "amiodarone 200mg"], requireDose: false, strength: "200mg/tab", generic: "Amiodarone", category: "心血管/第III類抗心律不整", imprint: "ADARONE", features: "白色圓形錠，刻字 ADARONE 並有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Amiodarone 200mg" },
+      { id: 91, brand: "Xyzal", acceptNames: ["xyzal", "xyzal 5", "xyzal 5mg"], requireDose: false, strength: "5mg/tab", generic: "Levocetirizine", category: "呼吸過敏/二代抗組織胺", imprint: "Y", features: "白色橢圓形膜衣錠，兩面均刻有 Y", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Xyzal" },
+      { id: 92, brand: "Stilnox 10mg", acceptNames: ["stilnox", "stilnox 10", "stilnox 10mg"], requireDose: true, strength: "10mg/tab", generic: "Zolpidem", category: "中樞神經/非BZD安眠藥", imprint: "SN 10 / 刻痕", features: "白色長橢圓形膜衣錠，有刻痕", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "區分 Stilnox 10mg (白長橢圓) v.s. Stilnox CR 6.25mg (粉紅圓錠刻 ZMP)", oldDiff: "舊版同為 Stilnox" },
+      { id: 93, brand: "Mycostatin", acceptNames: ["mycostatin", "nystatin", "mycostatin 0.5mu"], requireDose: false, strength: "500,000 U (0.5MU)/tab", generic: "Nystatin", category: "感染症/口腔腸道抗黴菌", imprint: "無特殊刻字", features: "褐色糖衣圓錠（講義特別劃掉 Losec 改為 Mycostatin）", shape: "round", color: "#A04000", hasScore: false, vsNote: "", oldDiff: "⚠️ 講義重點修正：非 Losec，為 Mycostatin" },
+      { id: 94, brand: "Keto", acceptNames: ["keto", "ketotifen", "keto 1", "keto 1mg"], requireDose: false, strength: "1mg/tab", generic: "Ketotifen", category: "呼吸過敏/抗組織胺肥大細胞穩定", imprint: "刻痕", features: "白色圓形錠，有刻痕", shape: "round", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 Keto" },
+      { id: 95, brand: "Neurontin 300mg", acceptNames: ["neurontin 300", "neurontin 300mg"], requireDose: true, strength: "300mg/cap", generic: "Gabapentin", category: "中樞神經/抗癲癇神經痛", imprint: "Neurontin 300mg", features: "全黃色硬膠囊，印有 Neurontin 300mg", shape: "capsule", color: "#F7DC6F", color2: "#F7DC6F", hasScore: false, vsNote: "區分 #95 Neurontin 300mg (黃膠囊) v.s. #54 Neurontin 100mg (白膠囊)", oldDiff: "舊版同為 Neurontin 300mg" },
+      { id: 96, brand: "You-Jet", acceptNames: ["you-jet", "youjet", "you jet", "you-jet 50"], requireDose: false, strength: "50mg/tab", generic: "Sertraline", category: "中樞神經/SSRI抗憂鬱", imprint: "NK / 380", features: "白色長橢圓形膜衣錠，刻字 NK 380", shape: "oval", color: "#FFFFFF", hasScore: true, vsNote: "", oldDiff: "舊版同為 You-Jet" },
+      { id: 97, brand: "Eltroxin", acceptNames: ["eltroxin", "thyroxine", "eltroxin 50", "eltroxin 100"], requireDose: false, strength: "50mcg / 100mcg/tab", generic: "Levothyroxine", category: "內分泌/甲狀腺素", imprint: "GS 11E / 50 (或 100)", features: "白色圓形錠，一面刻 GS 11E 另一面刻劑量數字", shape: "round", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Eltroxin" },
+      { id: 98, brand: "Aprovel", acceptNames: ["aprovel", "aprovel 150", "aprovel 150mg"], requireDose: false, strength: "150mg/tab", generic: "Irbesartan", category: "心血管/ARB降血壓", imprint: "2872", features: "白色橢圓形雙凸錠，一面愛心標誌一面刻 2872", shape: "oval", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Aprovel" },
+      { id: 99, brand: "Setron", acceptNames: ["setron", "setron 2", "setron 2mg"], requireDose: false, strength: "2mg/tab", generic: "Granisetron", category: "腸胃腫瘤/5-HT3止吐劑", imprint: "608 / NIK", features: "白色三角形膜衣錠，刻字 608 / NIK", shape: "triangle", color: "#FFFFFF", hasScore: false, vsNote: "", oldDiff: "舊版同為 Setron" },
+      { id: 100, brand: "Dilatrend 6.25mg", acceptNames: ["dilatrend 6.25", "dilatrend 6.25mg"], requireDose: true, strength: "6.25mg/tab", generic: "Carvedilol", category: "心血管/αβ阻斷劑心衰竭", imprint: "S / 刻痕", features: "淡黃色圓形錠，刻字 S 並有刻痕", shape: "round", color: "#F9E79F", hasScore: true, vsNote: "區分 Dilatrend 6.25mg (淡黃) v.s. Dilatrend 25mg (白色)", oldDiff: "舊版同為 Dilatrend 6.25mg" }
+    ];
+
+    // ==================== 狀態管理與安全儲存 ====================
+    const STORAGE_KEY = 'bare_tablet_memory_state_v3';
+    let appState = {
+      mastery: {},       // { [id]: 'mastered' | 'unsure' | 'forgot' }
+      wrongIds: [],      // 錯題題號陣列
+      customImages: {}   // { [id]: dataURL }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appState.mastery = (parsed.mastery && typeof parsed.mastery === 'object') ? parsed.mastery : {};
+            appState.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds.filter(id => Number.isInteger(id)) : [];
+            appState.customImages = (parsed.customImages && typeof parsed.customImages === 'object') ? parsed.customImages : {};
+          }
+        }
+      } catch (err) {
+        console.warn('讀取儲存進度時發生異常，已自動重置:', err);
+        appState = { mastery: {}, wrongIds: [], customImages: {} };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateHeaderStats();
+        return true;
+      } catch (err) {
+        console.error('儲存進度失敗:', err);
+        showToast('⚠️ 瀏覽器儲存空間已滿！建議先匯出進度或移除部分舊照片');
+        return false;
+      }
+    }
+
+    // ==================== 擬真藥錠 SVG 繪製引擎 ====================
+    function getPillVisualHTML(drug, sizeClass = 'w-40 h-28') {
+      if (!drug) return '';
+      // 若使用者已匯入實物照片，優先顯示實物照片
+      if (appState.customImages && appState.customImages[drug.id]) {
+        return `<img src="${appState.customImages[drug.id]}" alt="${drug.brand}" class="w-full h-full object-contain rounded-xl" />`;
+      }
+
+      const fill = drug.color || '#FFFFFF';
+      const fill2 = drug.color2 || fill;
+      const stroke = '#CBD5E1';
+      const imprintText = (drug.imprint || '').split('/')[0].trim().slice(0, 10);
+
+      if (drug.shape === 'capsule') {
+        return `
+          <svg viewBox="0 0 180 90" class="${sizeClass} drop-shadow-sm">
+            <defs>
+              <clipPath id="cap-clip-${drug.id}">
+                <rect x="20" y="22" width="140" height="46" rx="23" ry="23" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#cap-clip-${drug.id})">
+              <rect x="20" y="22" width="70" height="46" fill="${fill}" />
+              <rect x="90" y="22" width="70" height="46" fill="${fill2}" />
+              <line x1="90" y1="22" x2="90" y2="68" stroke="rgba(0,0,0,0.18)" stroke-width="1.5" />
+            </g>
+            <rect x="20" y="22" width="140" height="46" rx="23" ry="23" fill="none" stroke="${stroke}" stroke-width="2" />
+            <ellipse cx="90" cy="30" rx="52" ry="4" fill="rgba(255,255,255,0.45)" />
+            <text x="90" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" opacity="0.85">${escapeHTML(imprintText)}</text>
+          </svg>
+        `;
+      }
+
+      if (drug.shape === 'oval') {
+        return `
+          <svg viewBox="0 0 180 90" class="${sizeClass} drop-shadow-sm">
+            <rect x="24" y="22" width="132" height="46" rx="23" ry="23" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
+            ${drug.hasScore ? `<line x1="90" y1="23" x2="90" y2="67" stroke="#94A3B8" stroke-width="2" />` : ''}
+            <text x="90" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${escapeHTML(imprintText)}</text>
+          </svg>
+        `;
+      }
+
+      if (drug.shape === 'heart') {
+        return `
+          <svg viewBox="0 0 120 110" class="${sizeClass} drop-shadow-sm">
+            <path d="M60 95 C25 70, 12 45, 28 26 C40 12, 56 20, 60 32 C64 20, 80 12, 92 26 C108 45, 95 70, 60 95 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+            ${drug.hasScore ? `<line x1="60" y1="33" x2="60" y2="91" stroke="#94A3B8" stroke-width="2" />` : ''}
+            <text x="60" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">5</text>
+          </svg>
+        `;
+      }
+
+      if (drug.shape === 'triangle') {
+        return `
+          <svg viewBox="0 0 120 110" class="${sizeClass} drop-shadow-sm">
+            <polygon points="60,16 104,90 16,90" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" />
+            <text x="60" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${escapeHTML(imprintText)}</text>
+          </svg>
+        `;
+      }
+
+      if (drug.shape === 'pentagon') {
+        return `
+          <svg viewBox="0 0 120 110" class="${sizeClass} drop-shadow-sm">
+            <polygon points="60,14 102,44 86,92 34,92 18,44" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" />
+            <text x="60" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${escapeHTML(imprintText)}</text>
+          </svg>
+        `;
+      }
+
+      if (drug.shape === 'diamond') {
+        return `
+          <svg viewBox="0 0 140 100" class="${sizeClass} drop-shadow-sm">
+            <polygon points="70,12 126,50 70,88 14,50" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" />
+            <text x="70" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${escapeHTML(imprintText)}</text>
+          </svg>
+        `;
+      }
+
+      if (drug.shape === 'shield') {
+        return `
+          <svg viewBox="0 0 120 110" class="${sizeClass} drop-shadow-sm">
+            <path d="M60 16 C86 16, 98 34, 94 60 C90 82, 74 94, 60 94 C46 94, 30 82, 26 60 C22 34, 34 16, 60 16 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+            <text x="60" y="59" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">${escapeHTML(imprintText)}</text>
+          </svg>
+        `;
+      }
+
+      // 預設圓形藥錠
+      const scoreWidth = drug.deepScore ? 3.5 : 1.8;
+      const textColor = (fill === '#E74C3C' || fill === '#922B21' || fill === '#A04000' || fill === '#CD6155') ? '#FFFFFF' : '#334155';
+      return `
+        <svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-sm">
+          <circle cx="60" cy="60" r="44" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+          ${drug.hasScore ? `<line x1="60" y1="17" x2="60" y2="103" stroke="#94A3B8" stroke-width="${scoreWidth}" />` : ''}
+          ${drug.crossScore ? `<line x1="17" y1="60" x2="103" y2="60" stroke="#94A3B8" stroke-width="1.8" />` : ''}
+          <text x="60" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="${textColor}">${escapeHTML(imprintText)}</text>
+        </svg>
+      `;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== 記憶閃卡邏輯 ====================
+    let flashcardDeck = [...DRUG_DATABASE];
+    let flashcardIndex = 0;
+    let flashcardFilter = 'all';
+    let isFlipped = false;
+
+    function currentFlashcardDrug() {
+      return flashcardDeck[flashcardIndex] || DRUG_DATABASE[0];
+    }
+
+    function setFlashcardFilter(mode) {
+      flashcardFilter = mode;
+      ['all', 'unmastered', 'trap'].forEach(key => {
+        const btn = document.getElementById(`fc-filter-${key}`);
+        if (!btn) return;
+        if (key === mode) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-muji-sage text-white transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-medium text-muji-muted hover:bg-muji-bg transition';
+        }
+      });
+
+      if (mode === 'unmastered') {
+        flashcardDeck = DRUG_DATABASE.filter(d => appState.mastery[d.id] !== 'mastered');
+      } else if (mode === 'trap') {
+        flashcardDeck = DRUG_DATABASE.filter(d => d.requireDose || (d.vsNote && d.vsNote.length > 0));
+      } else {
+        flashcardDeck = [...DRUG_DATABASE];
+      }
+
+      if (flashcardDeck.length === 0) {
+        showToast('此篩選條件目前沒有題目，已切換回全部題庫');
+        flashcardDeck = [...DRUG_DATABASE];
+        flashcardFilter = 'all';
+      }
+
+      flashcardIndex = 0;
+      isFlipped = false;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      flashcardDeck = [...flashcardDeck].sort(() => Math.random() - 0.5);
+      flashcardIndex = 0;
+      isFlipped = false;
+      renderFlashcard();
+      showToast('已重新隨機洗牌！');
+    }
+
+    function flipFlashcard() {
+      isFlipped = !isFlipped;
+      const inner = document.getElementById('flashcard-inner');
+      if (inner) {
+        if (isFlipped) {
+          inner.classList.add('rotate-y-180');
+        } else {
+          inner.classList.remove('rotate-y-180');
+        }
+      }
+    }
+
+    function renderFlashcard() {
+      const drug = currentFlashcardDrug();
+      if (!drug) return;
+
+      const inner = document.getElementById('flashcard-inner');
+      if (inner) {
+        if (isFlipped) inner.classList.add('rotate-y-180');
+        else inner.classList.remove('rotate-y-180');
+      }
+
+      const idStr = `#${String(drug.id).padStart(2, '0')}`;
+      const counterEl = document.getElementById('fc-counter');
+      if (counterEl) counterEl.textContent = `${flashcardIndex + 1} / ${flashcardDeck.length}`;
+
+      const frontId = document.getElementById('fc-front-id');
+      const backId = document.getElementById('fc-back-id');
+      if (frontId) frontId.textContent = idStr;
+      if (backId) backId.textContent = idStr;
+
+      const trapBadge = document.getElementById('fc-front-trap-badge');
+      if (trapBadge) {
+        if (drug.requireDose || drug.vsNote) trapBadge.classList.remove('hidden');
+        else trapBadge.classList.add('hidden');
+      }
+
+      const statusEl = document.getElementById('fc-front-status');
+      const mStatus = appState.mastery[drug.id];
+      if (statusEl) {
+        if (mStatus === 'mastered') {
+          statusEl.textContent = '✓ 已精熟';
+          statusEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-muji-sageLight text-muji-sage';
+        } else if (mStatus === 'unsure') {
+          statusEl.textContent = '🤔 猶豫';
+          statusEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-muji-amberLight text-muji-amber';
+        } else if (mStatus === 'forgot') {
+          statusEl.textContent = '😵 待加強';
+          statusEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-muji-roseLight text-muji-rose';
+        } else {
+          statusEl.textContent = '未標記';
+          statusEl.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-muji-bg text-muji-muted';
+        }
+      }
+
+      const visualEl = document.getElementById('fc-visual-container');
+      if (visualEl) visualEl.innerHTML = getPillVisualHTML(drug);
+
+      const fImprint = document.getElementById('fc-front-imprint');
+      const fFeatures = document.getElementById('fc-front-features');
+      if (fImprint) fImprint.textContent = drug.imprint;
+      if (fFeatures) fFeatures.textContent = drug.features;
+
+      const bCat = document.getElementById('fc-back-category');
+      const bBrand = document.getElementById('fc-back-brand');
+      const bStrength = document.getElementById('fc-back-strength');
+      const bGeneric = document.getElementById('fc-back-generic');
+      const bImprint = document.getElementById('fc-back-imprint');
+      const bFeatures = document.getElementById('fc-back-features');
+      const bOldDiff = document.getElementById('fc-back-olddiff');
+      const vsWrap = document.getElementById('fc-back-vsnote-wrap');
+      const vsText = document.getElementById('fc-back-vsnote');
+      const googleLink = document.getElementById('fc-google-img-link');
+
+      if (bCat) bCat.textContent = drug.category;
+      if (bBrand) bBrand.textContent = drug.brand;
+      if (bStrength) bStrength.textContent = drug.strength;
+      if (bGeneric) bGeneric.textContent = drug.generic;
+      if (bImprint) bImprint.textContent = drug.imprint;
+      if (bFeatures) bFeatures.textContent = drug.features;
+      if (bOldDiff) bOldDiff.textContent = drug.oldDiff;
+
+      if (vsWrap && vsText) {
+        if (drug.vsNote) {
+          vsText.textContent = drug.vsNote;
+          vsWrap.classList.remove('hidden');
+        } else {
+          vsWrap.classList.add('hidden');
+        }
+      }
+
+      if (googleLink) {
+        const q = encodeURIComponent(`${drug.brand} ${drug.strength} 藥錠 外觀`);
+        googleLink.href = `https://www.google.com/search?tbm=isch&q=${q}`;
+      }
+    }
+
+    function rateFlashcard(level) {
+      const drug = currentFlashcardDrug();
+      if (!drug) return;
+      appState.mastery[drug.id] = level;
+
+      if (level === 'forgot') {
+        if (!appState.wrongIds.includes(drug.id)) {
+          appState.wrongIds.push(drug.id);
+        }
+      } else if (level === 'mastered') {
+        appState.wrongIds = appState.wrongIds.filter(id => id !== drug.id);
+      }
+
+      saveState();
+      nextFlashcard();
+    }
+
+    function nextFlashcard() {
+      isFlipped = false;
+      flashcardIndex = (flashcardIndex + 1) % flashcardDeck.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      isFlipped = false;
+      flashcardIndex = (flashcardIndex - 1 + flashcardDeck.length) % flashcardDeck.length;
+      renderFlashcard();
+    }
+
+    function jumpToFlashcard(drugId) {
+      setFlashcardFilter('all');
+      const idx = flashcardDeck.findIndex(d => d.id === drugId);
+      if (idx !== -1) {
+        flashcardIndex = idx;
+        isFlipped = false;
+        switchTab('flashcard');
+        renderFlashcard();
+      }
+    }
+
+    // ==================== 手寫盲測邏輯 ====================
+    let quizList = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function normalizeAnswerText(str) {
+      if (!str || typeof str !== 'string') return '';
+      return str
+        .replace(/[\uff01-\uff5e]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+        .toLowerCase()
+        .replace(/[()（）\-_/+.]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function startQuiz(mode) {
+      let pool = [];
+      if (mode === 'trap') {
+        pool = DRUG_DATABASE.filter(d => d.requireDose || (d.vsNote && d.vsNote.length > 0));
+      } else if (mode === 'wrong') {
+        pool = DRUG_DATABASE.filter(d => appState.wrongIds.includes(d.id));
+        if (pool.length === 0) {
+          showToast('目前錯題本是空的喔！先練習一般測驗吧');
+          return;
+        }
+      } else if (mode === 'all') {
+        pool = [...DRUG_DATABASE];
+      } else {
+        pool = [...DRUG_DATABASE].sort(() => Math.random() - 0.5).slice(0, 20);
+      }
+
+      quizList = pool.sort(() => Math.random() - 0.5);
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+
+      document.getElementById('quiz-setup')?.classList.add('hidden');
+      document.getElementById('quiz-result')?.classList.add('hidden');
+      document.getElementById('quiz-active')?.classList.remove('hidden');
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const drug = quizList[quizIndex];
+      if (!drug) return;
+
+      quizAnswered = false;
+      const progEl = document.getElementById('quiz-progress-text');
+      const visEl = document.getElementById('quiz-visual-container');
+      const impEl = document.getElementById('quiz-imprint');
+      const featEl = document.getElementById('quiz-features');
+      const warnEl = document.getElementById('quiz-dose-warning');
+      const inputEl = document.getElementById('quiz-input');
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      const feedbackEl = document.getElementById('quiz-feedback');
+
+      if (progEl) progEl.textContent = `第 ${quizIndex + 1} / ${quizList.length} 題 (#${drug.id})`;
+      if (visEl) visEl.innerHTML = getPillVisualHTML(drug);
+      if (impEl) impEl.textContent = drug.imprint;
+      if (featEl) featEl.textContent = drug.features;
+
+      if (warnEl) {
+        if (drug.requireDose) warnEl.classList.remove('hidden');
+        else warnEl.classList.add('hidden');
+      }
+
+      if (inputEl) {
+        inputEl.value = '';
+        inputEl.disabled = false;
+        inputEl.placeholder = drug.requireDose ? '請輸入藥名＋劑量/劑型...' : '請手打輸入商品藥名...';
+        setTimeout(() => inputEl.focus(), 50);
+      }
+      if (submitBtn) submitBtn.classList.remove('hidden');
+      if (nextBtn) nextBtn.classList.add('hidden');
+      if (feedbackEl) feedbackEl.classList.add('hidden');
+    }
+
+    function submitHandwritingAnswer() {
+      if (quizAnswered) return;
+      const currentDrug = quizList[quizIndex];
+      if (!currentDrug) return;
+
+      const inputEl = document.getElementById('quiz-input');
+      const rawVal = inputEl ? inputEl.value : '';
+      const userNorm = normalizeAnswerText(rawVal);
+
+      if (!userNorm) {
+        showToast('請先輸入藥名再送出喔！');
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      quizAnswered = true;
+      const validList = Array.isArray(currentDrug.acceptNames) ? currentDrug.acceptNames : [currentDrug.brand];
+      const isCorrect = validList.some(ans => normalizeAnswerText(ans) === userNorm);
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      const nextBtn = document.getElementById('quiz-next-btn');
+
+      if (inputEl) inputEl.disabled = true;
+      if (submitBtn) submitBtn.classList.add('hidden');
+      if (nextBtn) nextBtn.classList.remove('hidden');
+
+      if (isCorrect) {
+        quizScore++;
+        appState.wrongIds = appState.wrongIds.filter(id => id !== currentDrug.id);
+        saveState();
+
+        if (feedbackEl) {
+          feedbackEl.className = 'p-4 rounded-2xl bg-muji-sageLight border border-muji-sage/30 space-y-1.5';
+          feedbackEl.innerHTML = `
+            <div class="text-sm font-bold text-muji-sage">✓ 完全正確！</div>
+            <div class="text-xs text-muji-text font-semibold">${escapeHTML(currentDrug.brand)} (${escapeHTML(currentDrug.strength)})</div>
+            <div class="text-[11px] text-muji-muted">學名：${escapeHTML(currentDrug.generic)} ｜ 分類：${escapeHTML(currentDrug.category)}</div>
+          `;
+          feedbackEl.classList.remove('hidden');
+        }
+      } else {
+        if (!appState.wrongIds.includes(currentDrug.id)) {
+          appState.wrongIds.push(currentDrug.id);
+          saveState();
+        }
+
+        if (feedbackEl) {
+          feedbackEl.className = 'p-4 rounded-2xl bg-muji-roseLight border border-muji-rose/30 space-y-1.5';
+          feedbackEl.innerHTML = `
+            <div class="text-sm font-bold text-muji-rose">✕ 答錯囉（已自動加入錯題本）</div>
+            <div class="text-xs text-muji-text">正確答案：<span class="font-bold text-muji-rose">${escapeHTML(currentDrug.brand)}</span> <span class="font-semibold">(${escapeHTML(currentDrug.strength)})</span></div>
+            ${currentDrug.requireDose ? `<div class="text-[11px] text-amber-700 font-medium">⚠️ 此題為同成分多規格陷阱題，需一併寫出正確劑量或劑型</div>` : ''}
+            <div class="text-[11px] text-muji-muted">學名：${escapeHTML(currentDrug.generic)} ｜ 特徵：${escapeHTML(currentDrug.features)}</div>
+          `;
+          feedbackEl.classList.remove('hidden');
+        }
+      }
+
+      if (nextBtn) nextBtn.focus();
+    }
+
+    function nextQuizQuestion() {
+      if (quizIndex + 1 < quizList.length) {
+        quizIndex++;
+        renderQuizQuestion();
+      } else {
+        document.getElementById('quiz-active')?.classList.add('hidden');
+        document.getElementById('quiz-result')?.classList.remove('hidden');
+        const scoreEl = document.getElementById('quiz-final-score');
+        const totalEl = document.getElementById('quiz-final-total');
+        if (scoreEl) scoreEl.textContent = quizScore;
+        if (totalEl) totalEl.textContent = quizList.length;
+      }
+    }
+
+    function quitQuiz() {
+      document.getElementById('quiz-active')?.classList.add('hidden');
+      document.getElementById('quiz-result')?.classList.add('hidden');
+      document.getElementById('quiz-setup')?.classList.remove('hidden');
+    }
+
+    function startQuizFromWrongTab() {
+      if (appState.wrongIds.length === 0) {
+        showToast('目前沒有錯題需要複習喔！');
+        return;
+      }
+      switchTab('quiz');
+      startQuiz('wrong');
+    }
+
+    // ==================== 圖鑑檢索與錯題本渲染 ====================
+    let selectedCategory = '全部';
+
+    function initDirectoryCategories() {
+      const container = document.getElementById('dir-category-pills');
+      if (!container) return;
+      const mainSystems = ['全部', '心血管', '中樞神經', '內分泌', '腸胃', '感染症', '呼吸', '血液', '消炎止痛', '泌尿'];
+      container.innerHTML = mainSystems.map(sys => {
+        const active = selectedCategory === sys;
+        const cls = active
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-muji-sage text-white whitespace-nowrap transition'
+          : 'px-3 py-1 rounded-full text-xs font-medium bg-[#FAF9F6] text-muji-muted border border-muji-border whitespace-nowrap hover:bg-muji-bg transition';
+        return `<button onclick="selectDirectoryCategory('${sys}')" class="${cls}">${sys}</button>`;
+      }).join('');
+    }
+
+    function selectDirectoryCategory(cat) {
+      selectedCategory = cat;
+      initDirectoryCategories();
+      renderDirectory();
+    }
+
+    function renderDirectory() {
+      const container = document.getElementById('dir-list-container');
+      if (!container) return;
+      const query = (document.getElementById('dir-search-input')?.value || '').toLowerCase().trim();
+
+      const filtered = DRUG_DATABASE.filter(d => {
+        const matchCat = selectedCategory === '全部' || d.category.includes(selectedCategory);
+        if (!matchCat) return false;
+        if (!query) return true;
+        return (
+          String(d.id) === query ||
+          d.brand.toLowerCase().includes(query) ||
+          d.generic.toLowerCase().includes(query) ||
+          d.imprint.toLowerCase().includes(query) ||
+          d.features.toLowerCase().includes(query) ||
+          d.category.toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-xs text-muji-muted bg-white rounded-3xl border border-muji-border">找不到符合「${escapeHTML(query)}」的藥品</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(drug => `
+        <div onclick="jumpToFlashcard(${drug.id})" class="bg-white p-3.5 rounded-2xl border border-muji-border shadow-xs flex items-center gap-3.5 cursor-pointer hover:border-muji-sage transition">
+          <div class="w-16 h-14 rounded-xl bg-[#FAF9F6] border border-muji-border/70 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+            ${getPillVisualHTML(drug, 'w-14 h-10')}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold text-muji-muted">#${String(drug.id).padStart(2, '0')}</span>
+              <span class="text-sm font-bold text-muji-text truncate">${escapeHTML(drug.brand)}</span>
+              <span class="text-[11px] font-semibold text-muji-muted">(${escapeHTML(drug.strength)})</span>
+            </div>
+            <div class="text-[11px] text-muji-sage font-medium truncate mt-0.5">${escapeHTML(drug.generic)} · ${escapeHTML(drug.category)}</div>
+            <div class="text-[11px] text-muji-muted truncate mt-0.5">刻字：<span class="font-semibold text-muji-text">${escapeHTML(drug.imprint)}</span></div>
+          </div>
+          ${drug.vsNote ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-muji-amberLight text-muji-amber shrink-0">V.S.</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderWrongList() {
+      const container = document.getElementById('wrong-list-container');
+      if (!container) return;
+      const wrongDrugs = DRUG_DATABASE.filter(d => appState.wrongIds.includes(d.id));
+
+      if (wrongDrugs.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-xs text-muji-muted bg-white rounded-3xl border border-muji-border">太棒了！目前錯題本是空的 🎉</div>`;
+        return;
+      }
+
+      container.innerHTML = wrongDrugs.map(drug => `
+        <div class="bg-white p-3.5 rounded-2xl border border-muji-rose/30 shadow-xs flex items-center justify-between gap-3">
+          <div onclick="jumpToFlashcard(${drug.id})" class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+            <div class="w-14 h-12 rounded-xl bg-[#FAF9F6] border border-muji-border/70 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+              ${getPillVisualHTML(drug, 'w-12 h-9')}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-muji-text truncate">#${drug.id} ${escapeHTML(drug.brand)} <span class="text-xs font-normal text-muji-muted">(${escapeHTML(drug.strength)})</span></div>
+              <div class="text-[11px] text-muji-sage truncate">${escapeHTML(drug.generic)}</div>
+              <div class="text-[11px] text-muji-muted truncate">刻字：${escapeHTML(drug.imprint)}</div>
+            </div>
+          </div>
+          <button onclick="removeWrongId(${drug.id})" class="px-2.5 py-1.5 rounded-lg bg-muji-bg text-[11px] font-semibold text-muji-muted hover:text-muji-sage shrink-0">
+            移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeWrongId(id) {
+      appState.wrongIds = appState.wrongIds.filter(item => item !== id);
+      saveState();
+      renderWrongList();
+      showToast('已從錯題本移除');
+    }
+
+    // ==================== 圖片壓縮、九宮格裁切與備份工具 ====================
+    function compressImageToDataURL(img, sx, sy, sw, sh, targetWidth = 260, quality = 0.72) {
+      const canvas = document.createElement('canvas');
+      const safeW = Math.max(1, sw);
+      const safeH = Math.max(1, sh);
+      const outW = targetWidth;
+      const outH = Math.max(1, Math.round(outW * (safeH / safeW)));
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.drawImage(img, sx, sy, safeW, safeH, 0, 0, outW, outH);
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    function handleSingleImageUpload(event, drugId) {
+      const input = event.target;
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const dataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, 280, 0.75);
+          if (dataUrl) {
+            appState.customImages[drugId] = dataUrl;
+            if (saveState()) {
+              renderFlashcard();
+              renderDirectory();
+              showToast(`已成功更新 #${drugId} 實物照片！`);
+            }
+          }
+          input.value = '';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleBatchImageUpload(event) {
+      const input = event.target;
+      const files = input && input.files ? Array.from(input.files) : [];
+      if (files.length === 0) return;
+
+      let processed = 0;
+      let matched = 0;
+
+      files.forEach(file => {
+        const baseName = file.name.replace(/\.[^/.]+$/, '').toLowerCase().trim();
+        let targetDrug = null;
+
+        const numMatch = baseName.match(/(?:^|[^0-9])(100|[1-9][0-9]|[1-9])(?:[^0-9]|$)/);
+        if (numMatch) {
+          const id = parseInt(numMatch[1], 10);
+          targetDrug = DRUG_DATABASE.find(d => d.id === id) || null;
+        }
+
+        if (!targetDrug) {
+          targetDrug = DRUG_DATABASE.find(d => {
+            const cleanBrand = d.brand.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const cleanFile = baseName.replace(/[^a-z0-9]/g, '');
+            return cleanBrand.length >= 3 && cleanFile.includes(cleanBrand);
+          }) || null;
+        }
+
+        if (!targetDrug) {
+          processed++;
+          if (processed === files.length) {
+            input.value = '';
+            finalizeBatchUpload(matched, files.length);
+          }
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const dataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, 260, 0.72);
+            if (dataUrl) {
+              appState.customImages[targetDrug.id] = dataUrl;
+              matched++;
+            }
+            processed++;
+            if (processed === files.length) {
+              input.value = '';
+              finalizeBatchUpload(matched, files.length);
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function finalizeBatchUpload(matched, total) {
+      saveState();
+      renderFlashcard();
+      renderDirectory();
+      closeBackupModal();
+      showToast(`已成功自動配對並匯入 ${matched} / ${total} 張照片！`);
+    }
+
+    // ==================== AI 視覺讀圖批次自動辨識配對 ====================
+    async function recognizeDrugIdFromImage(base64NoPrefix, mimeType) {
+      const drugCatalogSummary = DRUG_DATABASE.map(d => `${d.id}: ${d.brand} (${d.strength})`).join('\n');
+      const prompt = `你是一個專業的台灣醫院藥劑部裸錠辨識助手。請讀取這張圖片中印有的「商品藥名」與「劑量規格」（忽略背景雜訊，檔名無關）。
+請從以下 100 題藥品清單中找出最吻合的唯一題號（1~100）：
+${drugCatalogSummary}
+
+請務必只回傳一個純 JSON 物件，格式為：{"id": 題號數字或null, "detectedName": "圖片上看到的藥名"}，不要輸出任何 Markdown 標記或多餘文字。`;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType || "image/jpeg",
+                  data: base64NoPrefix
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: "application/json"
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          const cleaned = rawText.replace(/```json|```/gi, '').trim();
+          const parsed = JSON.parse(cleaned);
+          return parsed;
+        } catch (err) {
+          if (attempt === delays.length) return { id: null, detectedName: '' };
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+      return { id: null, detectedName: '' };
+    }
+
+    function readFileAsImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAIBatchImageUpload(event) {
+      const input = event.target;
+      const files = input && input.files ? Array.from(input.files) : [];
+      if (files.length === 0) return;
+
+      const statusBox = document.getElementById('ai-batch-status');
+      const progressText = document.getElementById('ai-batch-progress-text');
+      const logBox = document.getElementById('ai-batch-log');
+      const labelBtn = document.getElementById('ai-batch-label');
+
+      if (statusBox) statusBox.classList.remove('hidden');
+      if (logBox) logBox.innerHTML = '';
+      if (labelBtn) labelBtn.classList.add('opacity-50', 'pointer-events-none');
+
+      let matchedCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (progressText) {
+          progressText.textContent = `正在 AI 讀圖辨識第 ${i + 1} / ${files.length} 張...`;
+        }
+
+        try {
+          const img = await readFileAsImage(file);
+          // 產生送給 AI 讀文字的清晰縮圖，以及存入卡片的壓縮圖
+          const ocrDataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, 480, 0.82);
+          const saveDataUrl = compressImageToDataURL(img, 0, 0, img.width, img.height, 260, 0.72);
+          const base64Body = ocrDataUrl.split(',')[1];
+
+          const aiRes = await recognizeDrugIdFromImage(base64Body, 'image/jpeg');
+          const targetId = aiRes && aiRes.id ? parseInt(aiRes.id, 10) : null;
+          const targetDrug = targetId ? DRUG_DATABASE.find(d => d.id === targetId) : null;
+
+          if (targetDrug && saveDataUrl) {
+            appState.customImages[targetDrug.id] = saveDataUrl;
+            matchedCount++;
+            if (logBox) {
+              logBox.innerHTML += `<div class="text-muji-sage font-medium">✓ ${escapeHTML(file.name)} → #${targetDrug.id} ${escapeHTML(targetDrug.brand)}</div>`;
+              logBox.scrollTop = logBox.scrollHeight;
+            }
+          } else {
+            if (logBox) {
+              logBox.innerHTML += `<div class="text-muji-rose">✕ ${escapeHTML(file.name)} → 未辨識出對應藥名</div>`;
+              logBox.scrollTop = logBox.scrollHeight;
+            }
+          }
+        } catch (err) {
+          if (logBox) {
+            logBox.innerHTML += `<div class="text-muji-rose">✕ ${escapeHTML(file.name)} → 圖片讀取失敗</div>`;
+          }
+        }
+      }
+
+      input.value = '';
+      if (labelBtn) labelBtn.classList.remove('opacity-50', 'pointer-events-none');
+      if (progressText) {
+        progressText.textContent = `辨識完成！成功自動配對更新 ${matchedCount} / ${files.length} 張圖片`;
+      }
+
+      if (matchedCount > 0) {
+        saveState();
+        renderFlashcard();
+        renderDirectory();
+      }
+      showToast(`AI 自動辨識完成：成功更新 ${matchedCount} 題實物圖片！`);
+    }
+
+    function handleGridImageUpload(event) {
+      const input = event.target;
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) return;
+
+      const startInput = document.getElementById('grid-start-id');
+      const dirSelect = document.getElementById('grid-direction');
+      let startId = startInput ? parseInt(startInput.value, 10) : 1;
+      if (isNaN(startId) || startId < 1) startId = 1;
+      if (startId > 100) startId = 100;
+      const direction = dirSelect ? dirSelect.value : 'col';
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const cellW = img.width / 3;
+          const cellH = img.height / 3;
+          let importedCount = 0;
+
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const offset = direction === 'col' ? (c * 3 + r) : (r * 3 + c);
+              const targetId = startId + offset;
+              const targetDrug = DRUG_DATABASE.find(d => d.id === targetId);
+
+              if (targetDrug) {
+                const padX = cellW * 0.02;
+                const padY = cellH * 0.02;
+                const dataUrl = compressImageToDataURL(
+                  img,
+                  c * cellW + padX,
+                  r * cellH + padY,
+                  cellW - padX * 2,
+                  cellH - padY * 2,
+                  260,
+                  0.74
+                );
+                if (dataUrl) {
+                  appState.customImages[targetId] = dataUrl;
+                  importedCount++;
+                }
+              }
+            }
+          }
+
+          input.value = '';
+          if (saveState()) {
+            renderFlashcard();
+            renderDirectory();
+            closeBackupModal();
+            const endId = Math.min(100, startId + importedCount - 1);
+            showToast(`已自動裁切九宮格並匯入 #${startId}～#${endId} 共 ${importedCount} 題實物圖！`);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportProgressJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "bare_tablet_progress.json");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('已匯出學習進度檔案');
+    }
+
+    function clearAllCustomImages() {
+      appState.customImages = {};
+      saveState();
+      renderFlashcard();
+      renderDirectory();
+      closeBackupModal();
+      showToast('已清除所有自訂圖片並恢復擬真藥錠圖示');
+    }
+
+    // ==================== 導航與全域 UI 更新 ====================
+    function switchTab(tabName) {
+      ['flashcard', 'quiz', 'directory', 'wrong'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (view) {
+          if (t === tabName) view.classList.remove('hidden');
+          else view.classList.add('hidden');
+        }
+        if (nav) {
+          if (t === tabName) {
+            nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-sage bg-muji-sageLight/70 font-bold transition';
+          } else {
+            nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-muji-muted hover:bg-muji-bg font-medium transition';
+          }
+        }
+      });
+
+      if (tabName === 'directory') renderDirectory();
+      if (tabName === 'wrong') renderWrongList();
+    }
+
+    function updateHeaderStats() {
+      const masteredCount = Object.values(appState.mastery).filter(v => v === 'mastered').length;
+      const wrongCount = appState.wrongIds.length;
+      const mEl = document.getElementById('header-mastered-count');
+      const wEl = document.getElementById('header-wrong-count');
+      const barEl = document.getElementById('header-progress-bar');
+
+      if (mEl) mEl.textContent = masteredCount;
+      if (wEl) wEl.textContent = wrongCount;
+      if (barEl) barEl.style.width = `${Math.round((masteredCount / 100) * 100)}%`;
+    }
+
+    function openBackupModal() {
+      document.getElementById('backup-modal')?.classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal')?.classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    // 初始化啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderStats();
+      initDirectoryCategories();
+      renderFlashcard();
+      renderDirectory();
+    });
+  </script>
+</body>
+</html>
