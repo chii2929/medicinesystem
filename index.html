@@ -408,110 +408,26 @@
       <!-- 0. 跨裝置登入與雲端即時同步 -->
       <div class="p-4 rounded-2xl bg-muji-slateLight/60 border border-muji-slate/30 space-y-3">
         <div class="flex items-center justify-between">
-          <div class="text-xs font-bold text-muji-slate">☁️ 匿名自動連線與跨裝置同步</div>
-          <span id="modal-sync-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-muji-muted border border-muji-border">連線中...</span>
+          <div class="text-xs font-bold text-muji-slate">☁️ 自訂代碼跨裝置即時同步</div>
+          <span id="modal-sync-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-muji-muted border border-muji-border">尚未連線</span>
         </div>
 
-        <!-- 已連線狀態與同步碼配對區 -->
-        <div id="auth-logged-in-box" class="hidden space-y-2.5">
-          <div class="p-3 rounded-xl bg-white border border-muji-border text-[11px] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-muji-muted">目前跨裝置同步代碼：</span>
-              <button onclick="copySyncCode()" class="px-2 py-0.5 rounded-md bg-muji-sageLight text-muji-sage font-bold text-[10px] hover:opacity-80">複製代碼</button>
-            </div>
-            <div id="auth-user-uid" class="font-mono text-sm font-bold text-muji-text tracking-wide select-all"></div>
-            <p class="text-[10px] text-muji-muted leading-relaxed">
-              在手機或另一台電腦開啟網頁後，於下方輸入此代碼即可自動同步所有進度與藥錠照片！
-            </p>
-          </div>
+        <p class="text-[11px] text-muji-muted leading-relaxed">
+          輸入一組<strong class="text-muji-text">你自己設定的專屬代碼</strong>（例如 <code class="font-bold text-muji-slate">my-pill-888</code>），在手機與電腦輸入同一組代碼即可自動即時同步進度與藥錠照片！
+        </p>
 
-          <div class="flex gap-1.5">
-            <input type="text" id="join-sync-code-input" placeholder="輸入另一台裝置的同步代碼..." class="flex-1 px-3 py-2 rounded-xl border border-muji-border bg-white text-xs font-mono focus:outline-none focus:border-muji-slate" />
-            <button onclick="applyCustomSyncCode()" class="px-3.5 py-2 rounded-xl bg-muji-slate text-white text-xs font-bold hover:opacity-90 transition shrink-0">
-              綁定同步
-            </button>
-          </div>
-
-          <button onclick="forcePushAllToCloud()" class="w-full py-2 rounded-xl bg-muji-sage text-white text-xs font-bold hover:opacity-90 transition">
-            立即強制同步目前進度與照片
+        <div class="flex gap-1.5">
+          <input type="text" id="custom-sync-code-input" placeholder="輸入自訂同步代碼 (至少 4 碼)..." class="flex-1 px-3 py-2.5 rounded-xl border border-muji-border bg-white text-xs font-mono font-bold focus:outline-none focus:border-muji-slate" />
+          <button onclick="connectWithCustomCode()" class="px-4 py-2.5 rounded-xl bg-muji-slate text-white text-xs font-bold hover:opacity-90 transition shrink-0">
+            連線同步
           </button>
         </div>
 
-        <!-- 尚未設定金鑰提示區 -->
-        <div id="auth-logged-out-box" class="space-y-2">
-          <p class="text-[11px] text-muji-muted leading-relaxed">
-            已設定為<strong class="text-muji-text">免密碼自動匿名登入</strong>。只要貼上 Firebase 連線金鑰並開啟後台的「匿名 (Anonymous)」登入即可使用。
-          </p>
-        </div>
-
-        <!-- GitHub Pages 自行貼上雲端連線設定區塊 -->
-        <details class="pt-1">
-          <summary class="text-[11px] text-muji-slate font-semibold cursor-pointer select-none">⚙️ GitHub 部署連線金鑰設定 (點此展開)</summary>
-          <div class="mt-2 space-y-2 p-2.5 rounded-xl bg-white border border-muji-border">
-            <p class="text-[10px] text-muji-muted leading-relaxed">
-              在 GitHub Pages 運行時，請貼上你的 Firebase 專案連線 JSON（或在 HTML 原始碼中填入 <code class="font-bold">GITHUB_CLOUD_CONFIG</code>）：
-            </p>
-            <textarea id="custom-cloud-config-input" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2 rounded-lg border border-muji-border text-[10px] font-mono focus:outline-none"></textarea>
-            <button onclick="saveCustomCloudConfig()" class="w-full py-1.5 rounded-lg bg-muji-text text-white text-[11px] font-bold">
-              儲存並啟用匿名雲端連線
-            </button>
-          </div>
-        </details>
-      </div>
-
-        <!-- 已登入狀態顯示區 -->
-        <div id="auth-logged-in-box" class="hidden space-y-2.5">
-          <div class="p-2.5 rounded-xl bg-white border border-muji-border text-[11px] space-y-1">
-            <div class="text-muji-muted">目前登入帳號：</div>
-            <div id="auth-user-email" class="font-bold text-muji-text break-all">user@example.com</div>
-            <div class="text-[10px] text-muji-muted break-all">同步代碼：<span id="auth-user-uid" class="font-mono"></span></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="forcePushAllToCloud()" class="py-2 rounded-xl bg-muji-sage text-white text-xs font-bold hover:opacity-90 transition">
-              立即強制上傳同步
-            </button>
-            <button onclick="handleCloudLogout()" class="py-2 rounded-xl bg-white border border-muji-border text-muji-rose text-xs font-bold hover:bg-muji-roseLight transition">
-              登出帳號
-            </button>
-          </div>
-        </div>
-
-        <!-- 未登入狀態表單區 -->
-        <div id="auth-logged-out-box" class="space-y-2.5">
-          <p class="text-[11px] text-muji-muted leading-relaxed">
-            登入同一組帳號後，手機與電腦上的<strong class="text-muji-text">精熟進度、錯題本與裁切照片</strong>皆會自動雲端同步。
-          </p>
-          <button onclick="handleGoogleLogin()" class="w-full py-2.5 rounded-xl bg-white border border-muji-border text-muji-text text-xs font-bold flex items-center justify-center gap-2 hover:bg-muji-bg transition shadow-xs">
-            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
-            使用 Google 帳號一鍵登入
+        <div id="sync-active-actions" class="hidden pt-1 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-muji-sage font-semibold">✓ 已綁定代碼：<strong id="current-bound-code" class="font-mono"></strong></span>
+          <button onclick="forcePushAllToCloud()" class="px-3 py-1.5 rounded-lg bg-muji-sage text-white text-[11px] font-bold hover:opacity-90 transition">
+            立即上傳同步
           </button>
-
-          <div class="space-y-1.5 pt-1">
-            <input type="email" id="auth-email-input" placeholder="或輸入 Email 信箱..." class="w-full px-3 py-2 rounded-xl border border-muji-border bg-white text-xs focus:outline-none focus:border-muji-slate" />
-            <input type="password" id="auth-pass-input" placeholder="輸入密碼 (至少 6 碼)..." class="w-full px-3 py-2 rounded-xl border border-muji-border bg-white text-xs focus:outline-none focus:border-muji-slate" />
-            <div class="grid grid-cols-2 gap-2 pt-0.5">
-              <button onclick="handleEmailAuth('login')" class="py-2 rounded-xl bg-muji-slate text-white text-xs font-bold hover:opacity-90 transition">
-                Email 登入
-              </button>
-              <button onclick="handleEmailAuth('register')" class="py-2 rounded-xl bg-white border border-muji-slate/40 text-muji-slate text-xs font-bold hover:bg-muji-slateLight transition">
-                註冊新帳號
-              </button>
-            </div>
-          </div>
-
-          <!-- GitHub Pages 自行貼上雲端連線設定區塊 -->
-          <details class="pt-1">
-            <summary class="text-[11px] text-muji-slate font-semibold cursor-pointer select-none">⚙️ GitHub 部署連線金鑰設定 (點此展開)</summary>
-            <div class="mt-2 space-y-2 p-2.5 rounded-xl bg-white border border-muji-border">
-              <p class="text-[10px] text-muji-muted leading-relaxed">
-                在 GitHub Pages 運行時，請貼上你的雲端專案連線 JSON（或在 HTML 原始碼中填入 <code class="font-bold">GITHUB_CLOUD_CONFIG</code>）：
-              </p>
-              <textarea id="custom-cloud-config-input" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2 rounded-lg border border-muji-border text-[10px] font-mono focus:outline-none"></textarea>
-              <button onclick="saveCustomCloudConfig()" class="w-full py-1.5 rounded-lg bg-muji-text text-white text-[11px] font-bold">
-                儲存並啟用雲端連線
-              </button>
-            </div>
-          </details>
         </div>
       </div>
 
@@ -586,16 +502,16 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      setDoc,
-      deleteDoc,
-      collection,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getDatabase,
+      ref,
+      set,
+      update,
+      remove,
+      onValue,
+      off
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // 若要部署到 GitHub Pages 並讓所有裝置免填設定直接連線，可直接把你的專案連線物件貼在這裡：
-    // Import the functions you need from the SDKs you need
+
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 // TODO: Add SDKs for Firebase products that you want to use
@@ -620,59 +536,57 @@ const analytics = getAnalytics(app);
     window.CloudSync = {
       app: null,
       auth: null,
-      db: null,
+      rtdb: null,
       user: null,
       syncRoomId: null,
-      appId: typeof __app_id !== 'undefined' ? __app_id : 'bare-tablet-github-app',
-      unsubProgress: null,
-      unsubImages: null,
+      activeRef: null,
 
       getResolvedConfig() {
         if (typeof __firebase_config !== 'undefined' && __firebase_config) {
           try { return JSON.parse(__firebase_config); } catch (e) {}
         }
-        if (GITHUB_CLOUD_CONFIG && typeof GITHUB_CLOUD_CONFIG === 'object') {
-          return GITHUB_CLOUD_CONFIG;
+        if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
+          return FIREBASE_CONFIG;
         }
-        try {
-          const saved = localStorage.getItem('bare_tablet_cloud_cfg');
-          if (saved) return JSON.parse(saved);
-        } catch (e) {}
         return null;
       },
 
-      getOrCreateRoomId(defaultUid) {
+      getSavedRoomId() {
         try {
           const savedRoom = localStorage.getItem('bare_tablet_sync_room');
-          if (savedRoom && savedRoom.trim().length >= 4) {
-            return savedRoom.trim();
-          }
-          const shortCode = 'pill-' + String(defaultUid || Math.random().toString(36).slice(2)).slice(0, 6).toLowerCase();
-          localStorage.setItem('bare_tablet_sync_room', shortCode);
-          return shortCode;
+          return (savedRoom && savedRoom.trim().length >= 4) ? savedRoom.trim() : null;
         } catch (e) {
-          return defaultUid || 'pill-default';
+          return null;
         }
       },
 
       async init() {
         const cfg = this.getResolvedConfig();
-        if (!cfg || !cfg.apiKey) {
-          this.updateAuthUI(null, false);
+        const savedCode = this.getSavedRoomId();
+        const codeInput = document.getElementById('custom-sync-code-input');
+        if (savedCode && codeInput) codeInput.value = savedCode;
+
+        if (!cfg || !cfg.apiKey || !cfg.databaseURL) {
+          this.updateAuthUI(false, Boolean(cfg && cfg.apiKey));
           return;
         }
 
         try {
           this.app = initializeApp(cfg);
           this.auth = getAuth(this.app);
-          this.db = getFirestore(this.app);
+          this.rtdb = getDatabase(this.app);
 
           onAuthStateChanged(this.auth, async (user) => {
             if (user) {
               this.user = user;
-              this.syncRoomId = this.getOrCreateRoomId(user.uid);
-              this.updateAuthUI(user, true);
-              this.startRealtimeSync(this.syncRoomId);
+              const code = this.getSavedRoomId();
+              if (code) {
+                this.syncRoomId = code;
+                this.updateAuthUI(true, true);
+                this.startRealtimeSync(code);
+              } else {
+                this.updateAuthUI(false, true);
+              }
             } else {
               this.stopRealtimeSync();
               try {
@@ -682,186 +596,161 @@ const analytics = getAnalytics(app);
                   await signInAnonymously(this.auth);
                 }
               } catch (authErr) {
-                console.error('自動匿名登入失敗:', authErr);
-                this.updateAuthUI(null, true);
+                console.error('匿名認證失敗:', authErr);
+                this.updateAuthUI(false, true);
               }
             }
           });
         } catch (err) {
-          console.error('雲端初始化失敗:', err);
-          this.updateAuthUI(null, false);
+          console.error('Realtime Database 初始化失敗:', err);
+          this.updateAuthUI(false, false);
         }
       },
 
-      updateAuthUI(user, isConfigured) {
+      updateAuthUI(isConnected, isConfigured) {
         const dot = document.getElementById('sync-dot');
         const label = document.getElementById('sync-label');
         const modalStatus = document.getElementById('modal-sync-status');
-        const inBox = document.getElementById('auth-logged-in-box');
-        const outBox = document.getElementById('auth-logged-out-box');
-        const uidEl = document.getElementById('auth-user-uid');
+        const activeBox = document.getElementById('sync-active-actions');
+        const boundCodeEl = document.getElementById('current-bound-code');
 
-        if (user && this.syncRoomId) {
+        if (isConnected && this.syncRoomId) {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-          if (label) label.textContent = '匿名同步中';
+          if (label) label.textContent = `同步：${this.syncRoomId}`;
           if (modalStatus) {
-            modalStatus.textContent = '已匿名連線';
+            modalStatus.textContent = '即時同步中';
             modalStatus.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-muji-sageLight text-muji-sage';
           }
-          if (inBox) inBox.classList.remove('hidden');
-          if (outBox) outBox.classList.add('hidden');
-          if (uidEl) uidEl.textContent = this.syncRoomId;
+          if (activeBox) activeBox.classList.remove('hidden');
+          if (boundCodeEl) boundCodeEl.textContent = this.syncRoomId;
         } else {
           if (dot) dot.className = isConfigured ? 'w-2 h-2 rounded-full bg-amber-400' : 'w-2 h-2 rounded-full bg-gray-400';
-          if (label) label.textContent = isConfigured ? '連線失敗' : '本機模式';
+          if (label) label.textContent = isConfigured ? '未輸入代碼' : '本機模式';
           if (modalStatus) {
-            modalStatus.textContent = isConfigured ? '請開啟後台匿名登入' : '尚未設定金鑰';
+            modalStatus.textContent = isConfigured ? '請輸入自訂代碼' : '尚未填入後端金鑰';
             modalStatus.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-muji-muted border border-muji-border';
           }
-          if (inBox) inBox.classList.add('hidden');
-          if (outBox) outBox.classList.remove('hidden');
+          if (activeBox) activeBox.classList.add('hidden');
         }
       },
 
       startRealtimeSync(roomId) {
-        if (!this.db || !this.user || !roomId) return;
+        if (!this.rtdb || !this.user || !roomId) return;
         this.stopRealtimeSync();
 
-        const progressRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `sync_${roomId}_state`, 'main');
-        this.unsubProgress = onSnapshot(progressRef, (snap) => {
-          if (!snap.exists()) {
-            this.pushProgressToCloud();
+        const safeKey = roomId.replace(/[.#$\[\]/]/g, '_');
+        this.activeRef = ref(this.rtdb, `pill_sync/${safeKey}`);
+
+        onValue(this.activeRef, (snapshot) => {
+          if (!snapshot.exists()) {
+            this.pushAllToCloud();
             return;
           }
-          const data = snap.data();
-          if (data && window.applyCloudProgress) {
-            window.applyCloudProgress(data);
+          const val = snapshot.val();
+          if (val && window.applyCloudProgress) {
+            window.applyCloudProgress({
+              mastery: val.mastery || {},
+              wrongIds: val.wrongIds || []
+            });
+          }
+          if (val && val.customImages && window.applyCloudImages) {
+            window.applyCloudImages(val.customImages);
           }
         }, (err) => {
-          console.error('同步進度監聽錯誤:', err);
-        });
-
-        const imagesCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', `sync_${roomId}_images`);
-        this.unsubImages = onSnapshot(imagesCol, (snapshot) => {
-          const cloudImgs = {};
-          snapshot.forEach(docSnap => {
-            const d = docSnap.data();
-            if (d && d.dataUrl) {
-              cloudImgs[docSnap.id] = d.dataUrl;
-            }
-          });
-          if (window.applyCloudImages) {
-            window.applyCloudImages(cloudImgs);
-          }
-        }, (err) => {
-          console.error('同步圖片監聽錯誤:', err);
+          console.error('Realtime Database 同步監聽錯誤:', err);
+          window.showToast('雲端讀取受阻，請確認後台規則與匿名登入已開啟');
         });
       },
 
       stopRealtimeSync() {
-        if (this.unsubProgress) { this.unsubProgress(); this.unsubProgress = null; }
-        if (this.unsubImages) { this.unsubImages(); this.unsubImages = null; }
+        if (this.activeRef) {
+          off(this.activeRef);
+          this.activeRef = null;
+        }
       },
 
       async pushProgressToCloud() {
-        if (!this.db || !this.user || !this.syncRoomId || !window.getAppStateSnapshot) return;
+        if (!this.rtdb || !this.user || !this.syncRoomId || !window.getAppStateSnapshot) return;
         const state = window.getAppStateSnapshot();
-        const progressRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `sync_${this.syncRoomId}_state`, 'main');
+        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
         try {
-          await setDoc(progressRef, {
+          await update(ref(this.rtdb, `pill_sync/${safeKey}`), {
             mastery: state.mastery || {},
             wrongIds: state.wrongIds || [],
             updatedAt: Date.now()
-          }, { merge: true });
+          });
         } catch (err) {
-          console.error('上傳進度至雲端失敗:', err);
+          console.error('上傳進度至 RTDB 失敗:', err);
         }
       },
 
       async pushSingleImageToCloud(drugId, dataUrl) {
-        if (!this.db || !this.user || !this.syncRoomId || !dataUrl) return;
-        const imgRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `sync_${this.syncRoomId}_images`, String(drugId));
+        if (!this.rtdb || !this.user || !this.syncRoomId || !dataUrl) return;
+        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
         try {
-          await setDoc(imgRef, {
-            drugId: Number(drugId),
-            dataUrl: dataUrl,
-            updatedAt: Date.now()
-          });
+          await set(ref(this.rtdb, `pill_sync/${safeKey}/customImages/${drugId}`), dataUrl);
         } catch (err) {
-          console.error(`上傳 #${drugId} 圖片失敗:`, err);
+          console.error(`上傳 #${drugId} 圖片至 RTDB 失敗:`, err);
         }
       },
 
-      async clearCloudImages(ids) {
-        if (!this.db || !this.user || !this.syncRoomId || !Array.isArray(ids)) return;
-        for (const id of ids) {
-          try {
-            const imgRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `sync_${this.syncRoomId}_images`, String(id));
-            await deleteDoc(imgRef);
-          } catch (e) {}
+      async pushAllToCloud() {
+        if (!this.rtdb || !this.user || !this.syncRoomId || !window.getAppStateSnapshot) return;
+        const state = window.getAppStateSnapshot();
+        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
+        try {
+          await set(ref(this.rtdb, `pill_sync/${safeKey}`), {
+            mastery: state.mastery || {},
+            wrongIds: state.wrongIds || [],
+            customImages: state.customImages || {},
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error('全量上傳 RTDB 失敗:', err);
         }
+      },
+
+      async clearCloudImages() {
+        if (!this.rtdb || !this.user || !this.syncRoomId) return;
+        const safeKey = this.syncRoomId.replace(/[.#$\[\]/]/g, '_');
+        try {
+          await remove(ref(this.rtdb, `pill_sync/${safeKey}/customImages`));
+        } catch (e) {}
       }
     };
 
-    window.saveCustomCloudConfig = function () {
-      const raw = document.getElementById('custom-cloud-config-input')?.value || '';
-      try {
-        const parsed = JSON.parse(raw.trim());
-        if (!parsed.apiKey || !parsed.projectId) {
-          window.showToast('格式不完整，需包含 apiKey 與 projectId');
-          return;
-        }
-        localStorage.setItem('bare_tablet_cloud_cfg', JSON.stringify(parsed));
-        window.showToast('連線設定已儲存，正在自動匿名登入...');
-        setTimeout(() => location.reload(), 600);
-      } catch (e) {
-        window.showToast('JSON 格式錯誤，請檢查括號與引號');
-      }
-    };
-
-    window.copySyncCode = function () {
-      const code = window.CloudSync.syncRoomId;
-      if (!code) return;
-      const tempInput = document.createElement('input');
-      tempInput.value = code;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      tempInput.remove();
-      window.showToast(`已複製同步代碼：${code}`);
-    };
-
-    window.applyCustomSyncCode = function () {
-      const input = document.getElementById('join-sync-code-input');
-      const newCode = (input?.value || '').trim().toLowerCase();
-      if (newCode.length < 4) {
-        window.showToast('請輸入有效的同步代碼（至少 4 碼）');
+    window.connectWithCustomCode = function () {
+      const input = document.getElementById('custom-sync-code-input');
+      const code = (input?.value || '').trim();
+      if (code.length < 4) {
+        window.showToast('請輸入至少 4 個字元的自訂代碼');
         return;
       }
-      localStorage.setItem('bare_tablet_sync_room', newCode);
-      window.CloudSync.syncRoomId = newCode;
-      window.CloudSync.updateAuthUI(window.CloudSync.user, true);
-      window.CloudSync.startRealtimeSync(newCode);
-      if (input) input.value = '';
-      window.showToast(`已成功綁定同步代碼：${newCode}`);
+      localStorage.setItem('bare_tablet_sync_room', code);
+      window.CloudSync.syncRoomId = code;
+
+      if (!window.CloudSync.rtdb) {
+        window.showToast('尚未在程式碼內填入 FIREBASE_CONFIG 金鑰喔！');
+        return;
+      }
+
+      window.CloudSync.updateAuthUI(true, true);
+      window.CloudSync.startRealtimeSync(code);
+      window.showToast(`已成功連線至專屬代碼「${code}」並開啟即時同步！`);
     };
 
     window.forcePushAllToCloud = async function () {
-      if (!window.CloudSync.user || !window.getAppStateSnapshot) return;
-      window.showToast('正在強制同步所有進度與照片至雲端...');
-      await window.CloudSync.pushProgressToCloud();
-      const state = window.getAppStateSnapshot();
-      const entries = Object.entries(state.customImages || {});
-      for (const [id, dataUrl] of entries) {
-        await window.CloudSync.pushSingleImageToCloud(id, dataUrl);
+      if (!window.CloudSync.user || !window.CloudSync.syncRoomId) {
+        window.showToast('請先輸入自訂同步代碼並連線');
+        return;
       }
-      window.showToast(`雲端同步完成！(含 ${entries.length} 張實物照片)`);
+      window.showToast('正在強制同步所有進度與照片至雲端...');
+      await window.CloudSync.pushAllToCloud();
+      const count = Object.keys(window.getAppStateSnapshot()?.customImages || {}).length;
+      window.showToast(`雲端同步完成！(含 ${count} 張實物照片)`);
     };
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedCfg = localStorage.getItem('bare_tablet_cloud_cfg');
-      const cfgInput = document.getElementById('custom-cloud-config-input');
-      if (savedCfg && cfgInput) cfgInput.value = savedCfg;
       window.CloudSync.init();
     });
   </script>
